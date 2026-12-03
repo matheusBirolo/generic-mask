@@ -1,0 +1,87 @@
+Generic Mask - extensão do Chrome para gravar vídeo sem dado de cliente
+=======================================================================
+(ícone azul "GM"; até a versão 1.2 se chamava Máscara ERP)
+
+Troca na tela, antes de desenhar, dado de cliente por um valor claramente
+fictício, em qualquer tela, iframe e pop-up do ERP, inclusive depois do F5.
+Não grava no banco e não altera fonte. Desligou: a tela volta ao real na hora.
+
+Como fica
+---------
+- Texto: nome da coluna/rótulo + número. Coluna Cliente: Cliente 1, Cliente 2;
+  coluna Motorista: Motorista 1... Sem rótulo: Pessoa 1, Empresa 1, Cidade 1.
+- Placa AAA0001 | CPF 000.000.000-01 | CNPJ 00.000.000/0000-01 | CEP 00000-001
+  Telefone (00) 00000-0001 | E-mail email1@exemplo.com | IP 0.0.0.1
+- Outros documentos (RG, IE, CNH, PIS, RENAVAM, chassi, matrícula, NF-e,
+  boleto, cartão): números zerados, terminando em 1, 2...
+- Banco: agência 0000-1, conta 00000-1; chave PIX vira e-mail ou zeros.
+- Senha/token: pontinhos (········).  Data de nascimento: 01/01/1900.
+- GPS/latitude/longitude: -00.000001.  Fazenda/granja/sítio: Granja 1...
+- Valores (R$, salário, limite): pontinhos -- DESLIGADO de fábrica; ligue em
+  ícone > Tipos de dado mascarados > Valores, se o vídeo mostrar valores.
+- Logo do cliente: quadro tracejado "LOGO DO CLIENTE" do mesmo tamanho.
+- Visão PCP: 47 - Produto 1, Grupo 1, Integrado 1, Parada 1.
+O mesmo dado real recebe sempre o mesmo número, em qualquer tela e depois do F5.
+
+Instalar (uma vez)
+------------------
+1. Chrome: chrome://extensions
+2. Ligue "Modo do desenvolvedor" (canto superior direito).
+3. "Carregar sem compactação" e escolha esta pasta (Generic Mask).
+   Já instalada? Clique no botão de recarregar (seta circular) do cartão dela.
+   Não renomeie a pasta: o Chrome trata como outra extensão e perde as marcações.
+   O Chrome pode pedir para aceitar a permissão nova ("bloquear conteúdo").
+4. Fixe o ícone (quebra-cabeça > alfinete).
+
+Gravar
+------
+1. Alt+Shift+M (ou clique no ícone GM > Ligar a máscara). Aparece ON no ícone.
+2. Abra as telas que vai mostrar.
+3. Conferir: ícone > marque "Destacar o que foi trocado". Tudo o que foi trocado
+   ganha contorno verde tracejado.
+4. Sobrou dado real (texto, coluna ou imagem)? Botão direito nele >
+   Generic Mask > Mascarar isto. Vale para a coluna inteira e para todas as telas.
+   Mascarou o que não devia? Botão direito > Generic Mask > Não mascarar isto.
+   Atenção: em célula de tabela vale para a COLUNA inteira, em todas as telas
+   (ex.: Não mascarar no "Total" da coluna Descrição solta todos os itens).
+   Desfazer: ícone > Correções feitas por você > x na linha.
+5. Desmarque o destaque e grave.
+6. Terminou: Alt+Shift+M.
+
+Atalhos: segure Alt e passe o mouse para ver o alvo; Alt+clique marca/desmarca.
+O painel do ícone mostra quantos dados foram trocados na tela e quantas
+gravações foram barradas.
+
+Onde ela age
+------------
+Só em site do ERP: endereço com /webpro/ ou /sistema/ é reconhecido sozinho e
+libera o servidor inteiro (menu, cabeçalho e telas). Outro endereço: ícone >
+"Liberar este site". Nos demais sites (Gmail, Teams...) não faz nada.
+
+Proteção contra gravação
+------------------------
+Com a máscara ligada e "Bloquear gravação" marcado, fica bloqueado:
+- botão/link de Gravar, Salvar, Incluir, Excluir, Confirmar, Efetivar,
+  Estornar, Aprovar, Encerrar, Reabrir, Importar;
+- chamada ao servidor de procedimento de gravação (p_grava..., pExclui...,
+  pSet..., vacao=EXCLUIR...) por ajax, formulário, troca de endereço
+  (location.href), window.open, iframe, imagem ou endereço digitado.
+Aparece o aviso vermelho "gravação bloqueada". Consulta e pesquisa funcionam.
+Para filmar a tela de inclusão: desmarque "Bloquear gravação" enquanto navega.
+
+Cuidados
+--------
+- O bloqueio cobre os nomes de gravação comuns do ERP; tela com nome fora do
+  padrão pode passar. Não use a máscara para trabalhar, só para gravar.
+- Não troca texto dentro de imagem, PDF, gráfico desenhado em canvas nem
+  caixa de texto grande (observação de várias linhas): confira antes de filmar.
+- Linhas Total, Subtotal, Média, Outros e opções "Selecione"/"Todos" não são
+  trocadas ("Total FULANO" vira "Total Cliente 1").
+- Datas comuns (emissão, entrega), unidade, centro de custo e códigos de
+  produto não são trocados. Nome de servidor/domínio: use Trocas fixas.
+- Logo que não tenha "logo" no nome do arquivo/classe: botão direito nela >
+  Mascarar isto (uma vez; fica guardado).
+- Atalho Alt+Shift+M ocupado por outra extensão: chrome://extensions/shortcuts.
+- "Esquecer nomes e numeração" (ícone > Trocas fixas e memória) recomeça a
+  contagem em 1.
+- Na Visão PCP, use esta extensão OU a da pasta do projeto 9999 (doc/video), não as duas.
