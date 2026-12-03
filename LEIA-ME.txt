@@ -27,6 +27,15 @@ Como fica
 - Logo do cliente: quadro tracejado "LOGO DO CLIENTE" do mesmo tamanho.
 - Visão PCP: Integrado 1; com Produtos ligado, também 47 - Produto 1, Grupo 1,
   Parada 1.
+- Telas novas (2.0) e customizadas: também reconhece cartões, grades sem
+  tabela, campo com rótulo em cima, ao lado ou depois (sem os dois-pontos),
+  lista de seleção, balão (tooltip) e eixo de gráfico com título conhecido
+  (Integrado, Cliente, Motorista...).
+- Relatórios (Reports e Reports Character, que abrem em outra janela): título
+  de coluna repetido a cada quebra, comprovante (Pagador, Beneficiário),
+  agência e conta, texto do recibo ("A EMPRESA X, declara..."), nome sob a
+  linha de assinatura e usuário no cabeçalho. Relatório em texto (colunas
+  sublinhadas com traços) continua alinhado.
 O mesmo dado real recebe sempre o mesmo número, em qualquer tela e depois do F5.
 
 Instalar (uma vez)
@@ -49,11 +58,19 @@ Usar (apresentação, chamada ou gravação)
 3. Conferir: ícone > marque "Destacar dados mascarados". Tudo o que foi trocado
    ganha contorno verde tracejado.
 4. Sobrou dado real (texto, coluna ou imagem)? Botão direito nele >
-   Generic Mask > Mascarar isto. Vale para a coluna inteira e para todas as telas.
+   Generic Mask > Mascarar isto. Vale para a coluna inteira, só neste programa
+   (tela ou relatório, em qualquer execução). O fictício usa o título da
+   coluna: coluna Descrição Banco vira Descrição Banco 1, 2...
    Mascarou o que não devia? Botão direito > Generic Mask > Não mascarar isto.
-   Atenção: em célula de tabela vale para a COLUNA inteira, em todas as telas
+   Atenção: em célula de tabela vale para a COLUNA inteira daquele programa
    (ex.: Não mascarar no "Total" da coluna Descrição solta todos os itens).
+   Marcações feitas até a versão 1.7 continuam valendo em todas as telas.
    Desfazer: ícone > Ajustes manuais > x na linha.
+   Gráfico: Mascarar isto num nome do eixo ou da legenda vale para o grupo
+   inteiro daquele gráfico.
+   Ocultou coluna, trocou filtro ou abriu janela e sobrou dado real?
+   Alt+Shift+R (ou ícone > Reaplicar) refaz a máscara na tela, sem desligar.
+   A extensão já refaz sozinha quando muda o título de coluna ou o rótulo.
 5. Desmarque o destaque e comece a apresentação, a chamada ou a gravação.
 6. Terminou: Alt+Shift+M.
 
@@ -75,14 +92,14 @@ Bloqueio de alterações no ERP
 Com a proteção ativa e "Bloquear alterações no ERP" marcado, fica bloqueado:
 - botão/link de Gravar, Salvar, Incluir, Excluir, Confirmar, Efetivar,
   Estornar, Aprovar, Encerrar, Reabrir, Importar;
-- qualquer envio ao servidor do ERP (POST: formulário, ajax, login), mesmo
-  sem botão de gravar;
+- envio ao servidor que grava (formulário ou ajax com p_grava..., pSalva...,
+  vacao=EXCLUIR...), o login (envio com senha) e envio PUT/DELETE;
 - chamada de procedimento de gravação por endereço (p_grava..., pExclui...,
   pSet..., vacao=EXCLUIR...): link, location.href, window.open, iframe,
   imagem ou endereço digitado.
-Aparece o aviso vermelho "alteração bloqueada". Consulta por endereço (GET)
-funciona; consulta que envia formulário (POST) e login ficam bloqueados:
-faça login antes de ativar a proteção.
+Aparece o aviso vermelho "alteração bloqueada". Consultas funcionam,
+inclusive as das telas 2.0 (Visão PCP 2.0, Painel ARP 2.0), que buscam os
+dados por POST. O login fica bloqueado: faça login antes de ativar a proteção.
 Para mostrar uma tela de inclusão: desmarque "Bloquear alterações no ERP"
 enquanto navega e marque de novo depois.
 
@@ -104,19 +121,22 @@ mascaradas: nomes já vistos na tela, "Cliente: X", CPF, CNPJ, telefone...
 
 Cuidados
 --------
-- O bloqueio barra todo envio (POST) e a gravação por endereço com nome
-  comum; gravação por endereço com nome fora do padrão pode passar.
+- O bloqueio reconhece a gravação pelo nome da ação (p_grava, pSalva,
+  vacao=EXCLUIR...); gravação com nome fora do padrão pode passar.
   Não trabalhe com a proteção ativa: use só para apresentar ou gravar.
 - Não troca texto dentro de imagem, gráfico desenhado em canvas nem caixa de
   texto grande (observação de várias linhas): confira antes de apresentar.
   PDF e download só são barrados quando vêm do ERP ou de site liberado.
+- Relatório com milhares de linhas demora alguns segundos a mais para abrir
+  com a proteção ativa; espere terminar de carregar antes de mostrar.
 - Linhas Total, Subtotal, Média, Outros e opções "Selecione"/"Todos" não são
   trocadas ("Total FULANO" vira "Total Cliente 1").
 - Datas comuns (emissão, entrega), unidade, centro de custo e códigos de
   produto não são trocados. Nome de servidor/domínio: use Substituições.
 - Logo que não tenha "logo" no nome do arquivo/classe: botão direito nela >
   Mascarar isto (uma vez; fica guardado).
-- Atalho Alt+Shift+M ou Alt+Shift+O ocupado: chrome://extensions/shortcuts.
+- Atalho Alt+Shift+M, Alt+Shift+O ou Alt+Shift+R ocupado:
+  chrome://extensions/shortcuts.
 - Os nomes reais aprendidos ficam só na memória do Chrome e somem ao fechar
   o navegador. "Limpar memória" (ícone > Substituições e memória) limpa nomes,
   numeração (recomeça em 1), substituições e ajustes de texto.

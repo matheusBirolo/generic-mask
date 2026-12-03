@@ -13,7 +13,7 @@ var NOMES_ACAO = "[?&](?:v?(?:acao|opcao|modo|proc|operacao)|vpad_proc|vtipo_aca
 var TIPOS = ["main_frame", "sub_frame", "stylesheet", "script", "image", "font", "object", "xmlhttprequest",
              "ping", "csp_report", "media", "websocket", "other"];
 var ID_REDE = 100;
-var METODOS_ENVIO = ["post", "put", "patch", "delete"];
+var METODOS_ENVIO = ["put", "patch", "delete"];
 
 function fliberaSessao() {
     try { chrome.storage.session.setAccessLevel({accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS"}, function () { void chrome.runtime.lastError; }); } catch (e) {}
@@ -219,6 +219,19 @@ chrome.downloads.onDeterminingFilename.addListener(function (vitem, vsugere) {
     return true;
 });
 
+function freaplicaAba(vtabId) {
+    var venvia = function (vid) { chrome.tabs.sendMessage(vid, {gmReaplicar: true}, function () { void chrome.runtime.lastError; }); };
+    if (typeof vtabId == "number" && vtabId >= 0) { venvia(vtabId); return; }
+    chrome.tabs.query({active: true, lastFocusedWindow: true}, function (vabas) {
+        void chrome.runtime.lastError;
+        if (vabas && vabas.length > 0) { venvia(vabas[0].id); return; }
+        chrome.tabs.query({active: true}, function (vtodas) {
+            void chrome.runtime.lastError;
+            (vtodas || []).forEach(function (t) { venvia(t.id); });
+        });
+    });
+}
+
 function fsincronizaMenus() {
     chrome.storage.local.get(["ativo", "conferir", "protege"], function (vr) {
         var vfim = function () { void chrome.runtime.lastError; };
@@ -234,6 +247,7 @@ function fcriaMenus() {
         chrome.contextMenus.create({id: "raiz", title: "Generic Mask", contexts: vtodos});
         chrome.contextMenus.create({id: "mascarar", parentId: "raiz", title: "Mascarar isto (campo, coluna inteira ou imagem)", contexts: vtodos});
         chrome.contextMenus.create({id: "naoMascarar", parentId: "raiz", title: "N\u00e3o mascarar isto (mostrar o real)", contexts: vtodos});
+        chrome.contextMenus.create({id: "reaplicar", parentId: "raiz", title: "Reaplicar a m\u00e1scara nesta tela  (Alt+Shift+R)", contexts: vtodos});
         chrome.contextMenus.create({id: "sep1", parentId: "raiz", type: "separator", contexts: vtodos});
         chrome.contextMenus.create({id: "conferir", parentId: "raiz", type: "checkbox", title: "Destacar dados mascarados", contexts: vtodos});
         chrome.contextMenus.create({id: "protege", parentId: "raiz", type: "checkbox", title: "Bloquear altera\u00e7\u00f5es no ERP", contexts: vtodos});
@@ -284,6 +298,7 @@ chrome.runtime.onMessage.addListener(function (vmsg, vremetente) {
 chrome.commands.onCommand.addListener(function (vcmd) {
     if (vcmd == "alternar-mascara") { falterna(); }
     if (vcmd == "ocultar-tela") { falternaPanico(); }
+    if (vcmd == "reaplicar-mascara") { freaplicaAba(); }
 });
 
 chrome.contextMenus.onClicked.addListener(function (vinfo, vtab) {
@@ -291,6 +306,7 @@ chrome.contextMenus.onClicked.addListener(function (vinfo, vtab) {
 
     if (vid == "alternar") { falterna(); return; }
     if (vid == "panico") { falternaPanico(); return; }
+    if (vid == "reaplicar") { freaplicaAba(vtab && vtab.id); return; }
 
     if (vid == "conferir" || vid == "protege") {
         var vgrava = {};

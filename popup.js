@@ -174,6 +174,11 @@ fid("conferir").addEventListener("change", function (ev) { chrome.storage.local.
 fid("protege").addEventListener("change", function (ev) { chrome.storage.local.set({protege: ev.target.checked}); });
 fid("arquivos").addEventListener("change", function (ev) { chrome.storage.local.set({arquivos: ev.target.checked}); });
 
+fid("reaplicar").addEventListener("click", function () {
+    if (vaba.id < 0) { return; }
+    chrome.tabs.sendMessage(vaba.id, {gmReaplicar: true}, function () { void chrome.runtime.lastError; });
+});
+
 document.querySelectorAll(".btnPanico").forEach(function (vb) {
     vb.addEventListener("click", function () { chrome.storage.session.set({panico: !vestado.panico}); });
 });

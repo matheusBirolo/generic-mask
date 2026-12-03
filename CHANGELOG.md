@@ -2,6 +2,16 @@
 
 Download da versão mais recente: [GenericMask.zip](https://github.com/matheusBirolo/generic-mask/releases/latest/download/GenericMask.zip)
 
+## [1.8.0](https://github.com/matheusBirolo/generic-mask/releases/tag/v1.8.0): Relatórios do Reports e Reports Character
+
+- Relatórios do Reports e do Reports Character (abrem em outra janela) saem mascarados: título de coluna repetido a cada quebra, comprovante (Pagador, Beneficiário), agência e conta, texto do recibo ("A EMPRESA X, declara..."), nome sob a linha de assinatura e usuário no cabeçalho.
+- Relatório em texto (colunas sublinhadas com traços) é mascarado coluna a coluna e continua alinhado.
+- Coluna "Descrição" ao lado de Empresa ou Unidade passa a ser mascarada; Ins. Estadual também.
+- "Mascarar isto" numa coluna passa a valer só no programa onde foi feito (tela ou relatório), não mais em todas as telas.
+- O fictício usa o título da própria coluna: coluna "Descrição Banco" vira "Descrição Banco 1", mesmo quando o nome foi visto antes em outra tela.
+- Relatórios grandes abrem mais rápido com a proteção ativa.
+- Inclui as novidades da 1.7.0, que não chegou a ser publicada: telas customizadas (cartões, grades sem tabela, campos com rótulo em cima ou ao lado, tooltip, eixo de gráfico), consultas das telas 2.0 funcionando com o bloqueio ligado e o atalho Alt+Shift+R para reaplicar a máscara sem desligar.
+
 ## [1.6.1](https://github.com/matheusBirolo/generic-mask/releases/tag/v1.6.1): Chave do painel menor e guia rápido
 
 - Chave de ativar/desativar no topo do painel ficou menor.

@@ -81,6 +81,16 @@
         return VERBOS.indexOf(vt[vi]) >= 0;
     }
 
+    function fachata(vobj, vprefixo, vlista, vnivel) {
+        if (vnivel > 5) { return; }
+        Object.keys(vobj).forEach(function (k) {
+            var v = vobj[k];
+            var vnome = (Array.isArray(vobj) ? vprefixo : k);
+            if (v !== null && typeof v == "object") { fachata(v, vnome, vlista, vnivel + 1); }
+            else { vlista.push([vnome, String(v)]); }
+        });
+    }
+
     function fparams(vurl, vcorpo) {
         var vlista = [];
 
@@ -93,7 +103,10 @@
 
         try {
             if (typeof vcorpo == "string") {
-                new URLSearchParams(vcorpo).forEach(function (v, k) { vlista.push([k, v]); });
+                var vjson;
+                if (/^\s*[\[{]/.test(vcorpo)) { try { vjson = JSON.parse(vcorpo); } catch (e) {} }
+                if (vjson !== null && typeof vjson == "object") { fachata(vjson, "", vlista, 0); }
+                else { new URLSearchParams(vcorpo).forEach(function (v, k) { vlista.push([k, v]); }); }
             } else if (vcorpo instanceof URLSearchParams || vcorpo instanceof FormData) {
                 vcorpo.forEach(function (v, k) { vlista.push([k, typeof v == "string" ? v : ""]); });
             }
@@ -113,9 +126,26 @@
         return vm != "GET" && vm != "HEAD" && vm != "DIALOG";
     }
 
+    var METODOS_ALTERA = ["PUT", "PATCH", "DELETE"];
+    var NOME_SENHA = /senha|passw|^v?pass$|^v?pwd$/i;
+
+    function fcorpoLegivel(vcorpo) {
+        return vcorpo === null || vcorpo === undefined || typeof vcorpo == "string" ||
+               vcorpo instanceof URLSearchParams || vcorpo instanceof FormData;
+    }
+
+    function fcredencial(vcorpo) {
+        var vlista = fparams(null, vcorpo);
+        for (var i = 0; i < vlista.length; i++) { if (NOME_SENHA.test(vlista[i][0])) { return true; } }
+        return false;
+    }
+
     function fbarra(vmetodo, vurl, vcorpo) {
         if (!fligado()) { return false; }
-        if (!fmetodoEnvia(vmetodo) && !fgrava(vurl, vcorpo)) { return false; }
+        var vm = String(vmetodo || "GET").toUpperCase();
+        var vgrava = METODOS_ALTERA.indexOf(vm) >= 0 || fgrava(vurl, vcorpo) ||
+                     (fmetodoEnvia(vm) && (!fcorpoLegivel(vcorpo) || fcredencial(vcorpo)));
+        if (!vgrava) { return false; }
         try { document.dispatchEvent(new CustomEvent("mascaraerp-bloqueado")); } catch (e) {}
         return true;
     }
@@ -149,7 +179,8 @@
             var vrequest = (vinput && typeof vinput == "object" && "url" in vinput ? vinput : null);
             var vurl = (vrequest ? vrequest.url : vinput);
             var vmetodo = (vinit && vinit.method) || (vrequest && vrequest.method) || "GET";
-            if (fbarra(vmetodo, vurl, vinit && vinit.body)) { return Promise.reject(new TypeError("Generic Mask: gravacao bloqueada")); }
+            var vcorpo = (vinit && vinit.body !== undefined && vinit.body !== null ? vinit.body : (vrequest && vrequest.body ? vrequest : null));
+            if (fbarra(vmetodo, vurl, vcorpo)) { return Promise.reject(new TypeError("Generic Mask: gravacao bloqueada")); }
             return vfetch.apply(this, arguments);
         };
     }

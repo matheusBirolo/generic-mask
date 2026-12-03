@@ -42,6 +42,20 @@
     var vpreview   = null;
     var vestiloConferir = null;
     var vporImg    = new WeakMap();
+    var vgradeCache = new WeakMap();
+    var vcabLinha   = new WeakMap();
+    var vgradeLinha = new WeakMap();
+    var vestadoPre  = new WeakMap();
+
+    function fzeraCabs() {
+        vcabCache   = new WeakMap();
+        vcabLinha   = new WeakMap();
+        vgradeLinha = new WeakMap();
+    }
+    var vassinatura = new WeakMap();
+    var vtituloFake = new WeakMap();
+    var vmapaTexto  = Object.create(null);
+    var vqtdMapa    = 0;
 
     /* ---------------------------------------------------------------------
        Site: so age no ERP
@@ -469,16 +483,28 @@
         return vregex;
     }
 
+    var RE_DECLARA = /(^\s*|[.:;!?]\s+)((?:A|O|Eu,?)\s+)([A-Z\u00c0-\u00dd0-9][^,;:\n]{2,80}?)(\s*,\s*(?:[Dd]eclar|[Ii]nscrit|CNPJ|CPF|[Cc]om sede|[Ee]stabelecid|[Pp]ortador|[Rr]esidente|[Dd]omiciliad))/g;
+    var RE_RECEBI  = /(\b[Rr]ecebi(?:emos|do)?\s+d[eoa]s?\s+)([A-Z\u00c0-\u00dd][^,;:\n]{2,80}?)(\s*(?:,|\s+a\s+(?:import|quantia)|\s+[Ii]nscrit|\s+CNPJ|\s+CPF))/g;
+
+    function ftextoCorrido(s) {
+        if (!/eclar|nscrit|ecebi|sede|residente/.test(s)) { return s; }
+        if (fativa("empresa")) {
+            s = s.replace(RE_DECLARA, function (m, a, b, vnome, c) { return a + b + ftextoFake(vnome, "empresa", false, "Empresa") + c; });
+            s = s.replace(RE_RECEBI, function (m, a, vnome, c) { return a + ftextoFake(vnome, "empresa", false, "Pagador") + c; });
+        }
+        return s;
+    }
+
     function fglobalTexto(s) {
         var vre = fmontaRegex();
-        var r = s;
+        var r = ftextoCorrido(s);
 
         if (vre) {
             r = r.replace(vre, function (vachado) {
                 var vitem = vmapaAtual[fnorm(vachado)];
                 if (!vitem) { return vachado; }
                 if (vitem.fake !== undefined) { return vitem.fake; }
-                return fnumerado(vitem.cat, vachado, vitem.rotulo);
+                return fnumerado(vitem.cat, vachado, vrotuloColuna || vitem.rotulo);
             });
         }
 
@@ -504,7 +530,7 @@
         ["credencial", ["CHAVE API", "API KEY", "CLIENT SECRET"]],
         ["bancario",   ["CONTA CORRENTE", "CONTA BANCARIA", "CONTA POUPANCA", "DADOS BANCARIOS", "CHAVE PIX"]],
         ["nascimento", ["DATA DE NASCIMENTO", "DATA NASC", "DT NASC"]],
-        ["documento",  ["CHAVE DE ACESSO", "CHAVE NFE", "CHAVE NF-E", "LINHA DIGITAVEL", "INSCRICAO ESTADUAL",
+        ["documento",  ["CHAVE DE ACESSO", "CHAVE NFE", "CHAVE NF-E", "LINHA DIGITAVEL", "INSCRICAO ESTADUAL", "INS ESTADUAL", "INSC ESTADUAL", "INSCR ESTADUAL", "INSC EST", "INS EST",
                         "CADASTRO AMBIENTAL", "C P F", "C N P J", "TITULO DE ELEITOR", "TITULO ELEITOR",
                         "CARTEIRA DE TRABALHO", "REGISTRO GERAL"]],
         ["contato",    ["NR TELEFONE", "NRO TELEFONE", "NUMERO TELEFONE", "NUMERO DO TELEFONE", "NR CELULAR",
@@ -515,7 +541,7 @@
     ];
     var FORTES = [
         ["credencial", ["SENHA", "PASSWORD", "TOKEN", "SECRET", "APIKEY", "PWD", "PASSWD"]],
-        ["bancario",   ["AGENCIA", "PIX", "C/C", "IBAN", "CONTA-CORRENTE", "C/CORRENTE", "AG/CONTA", "AG/CC"]],
+        ["bancario",   ["AGENCIA", "AG", "PIX", "C/C", "IBAN", "CONTA-CORRENTE", "C/CORRENTE", "AG/CONTA", "AG/CC"]],
         ["nascimento", ["NASCIMENTO", "NASC", "ANIVERSARIO", "NASCTO"]],
         ["documento",  ["CNPJ", "CPF", "CGC", "CNPJ/CPF", "CPF/CNPJ", "CNPJ-CPF", "CPF-CNPJ", "INSCRICAO", "INSC", "INSCR",
                         "IE", "RG", "IDENTIDADE", "CNH", "PIS", "PASEP", "NIT", "NIS", "CTPS", "CEI", "CAEPF", "RENAVAM",
@@ -612,8 +638,15 @@
         {sel: '[id="integ"]',                                 cat: "pessoa", rotulo: "Integrado"},
         {sel: '[id="clifor"]',                                cat: "pessoa", rotulo: "Cliente"},
         {sel: '[id="municipio"]',                             cat: "local"},
-        {sel: '[id="placa"]',                                 cat: "placa"}
+        {sel: '[id="placa"]',                                 cat: "placa"},
+        {sel: '.page_header .usuario',                        cat: "pessoa", rotulo: "Usu\u00e1rio"}
     ];
+
+    var SEL_PCP_ALVO = PCP.map(function (vp) {
+        return vp.sel.split(",").map(function (vs) { return vs.trim().split(/\s+/).pop(); }).join(", ");
+    }).join(", ");
+
+    var SEL_EDITAVEL = '[contenteditable]:not([contenteditable="false" i])';
 
     var SEL_AUTOCOMPLETAR = ".ui-autocomplete, .ui-menu, .autocomplete-suggestions, .select2-results, .tt-menu, .dropdown-menu";
 
@@ -649,6 +682,16 @@
         for (var i = 0; i < vtokens.length; i++) { if (NAO_CAB.indexOf(vtokens[i]) >= 0) { return null; } }
         var vsemNome = vtokens.filter(function (vt) { return vt != "NOME"; });
         return fcasaLista(vsemNome, PALAVRAS) || fcasaLista(vtokens, PALAVRAS);
+    }
+
+    function frotuloForte(vtexto) {
+        var vtokens = ftokensCab(vtexto);
+        if (vtokens.length == 0 || vtokens.length > 6) { return null; }
+        var vjunto = " " + vtokens.join(" ") + " ";
+        for (var f = 0; f < FRASES.length; f++) {
+            for (var j = 0; j < FRASES[f][1].length; j++) { if (vjunto.indexOf(FRASES[f][1][j]) >= 0) { return FRASES[f][0]; } }
+        }
+        return fcasaLista(vtokens, FORTES);
     }
 
     function fehPalavra(vtexto) {
@@ -723,6 +766,65 @@
         return vgrade[vrows.length - 1] || null;
     }
 
+    function fehLinhaTitulo(vlinha) {
+        return !!(vlinha && vlinha.tagName == "TR" && vlinha.classList.contains("header") && vlinha.cells.length >= 2);
+    }
+
+    function fgradeDaLinha(vlinha) {
+        var vgrade = vgradeLinha.get(vlinha);
+        if (vgrade !== undefined) { return vgrade; }
+        vgrade = [];
+        for (var c = 0, vcol = 0; c < vlinha.cells.length; c++) {
+            var vcel = vlinha.cells[c];
+            var vtexto = [fchave(vcel.textContent), vcel.textContent];
+            for (var i = 0; i < (vcel.colSpan || 1); i++) { vgrade[vcol++] = vtexto; }
+        }
+        vgradeLinha.set(vlinha, vgrade);
+        return vgrade;
+    }
+
+    function fcabsDaLinha(vlinha) {
+        if (!vlinha || vlinha.tagName != "TR" || !vlinha.parentElement || vlinha.parentElement.tagName == "THEAD") { return null; }
+        var vcabs = vcabLinha.get(vlinha);
+        if (vcabs !== undefined) { return vcabs; }
+        var vcaminho = [vlinha];
+        vcabs = null;
+        for (var vr = vlinha.previousElementSibling; vr; vr = vr.previousElementSibling) {
+            if (fehLinhaTitulo(vr)) { vcabs = fgradeDaLinha(vr); break; }
+            var vc = vcabLinha.get(vr);
+            if (vc !== undefined) { vcabs = vc; break; }
+            vcaminho.push(vr);
+        }
+        vcaminho.forEach(function (vr2) { vcabLinha.set(vr2, vcabs); });
+        return vcabs;
+    }
+
+    function fcabsCelula(vcel) {
+        var vcabs = fcabsDaLinha(vcel.parentElement);
+        if (vcabs) { return vcabs; }
+        var vtab = vcel.closest("table");
+        if (!vtab) { return null; }
+        vcabs = vcabCache.get(vtab);
+        if (vcabs === undefined) { vcabs = fmontaCabs(vtab); vcabCache.set(vtab, vcabs); }
+        if (!vassinatura.has(vtab)) { vassinatura.set(vtab, fassinaturaCabs(vcabs)); }
+        return vcabs;
+    }
+
+    function fcolunaDaCelula(vcel) {
+        var vidx = 0;
+        for (var vc = vcel.previousElementSibling; vc; vc = vc.previousElementSibling) { vidx += (vc.colSpan || 1); }
+        return vidx;
+    }
+
+    var RE_DESCRICAO = /^(DESCRICAO|DESCR|DESC|NOME|RAZAO SOCIAL)\.?$/;
+    var CAT_DESCRITA = ["empresa", "pessoa", "local", "propriedade", "produto"];
+
+    function fcabAnterior(vcel) {
+        var vcabs = fcabsCelula(vcel);
+        var vidx = fcolunaDaCelula(vcel);
+        return (vcabs && vidx > 0 ? vcabs[vidx - 1] || null : null);
+    }
+
     function fcabecalho(vcel) {
         var vpar = fcabecalhoPar(vcel);
         return (vpar ? vpar[0] : null);
@@ -735,18 +837,188 @@
 
     function fcabecalhoPar(vcel) {
         if (!vcel || vcel.tagName != "TD" || vcel.closest("thead,tfoot")) { return null; }
-        if (vcel.parentElement && vcel.parentElement.classList.contains("header-fixa")) { return null; }
+        var vlinha = vcel.parentElement;
+        if (vlinha && (vlinha.classList.contains("header-fixa") || vlinha.classList.contains("header"))) { return null; }
 
-        var vtab = vcel.closest("table");
-        if (!vtab) { return null; }
-
-        var vcabs = vcabCache.get(vtab);
-        if (vcabs === undefined) { vcabs = fmontaCabs(vtab); vcabCache.set(vtab, vcabs); }
+        var vcabs = fcabsCelula(vcel);
         if (!vcabs) { return null; }
 
-        var vidx = 0;
-        for (var vc = vcel.previousElementSibling; vc; vc = vc.previousElementSibling) { vidx += (vc.colSpan || 1); }
-        return vcabs[vidx] || null;
+        var vspan = vcel.colSpan || 1;
+        if (vspan > 2 && vspan * 2 >= vcabs.length) { return null; }
+        return vcabs[fcolunaDaCelula(vcel)] || null;
+    }
+
+    function fassinaturaCabs(vcabs) {
+        return (vcabs ? vcabs.map(function (vc) { return (vc ? vc[0] : ""); }).join("|") : "");
+    }
+
+    var SEL_ROTULO = "label, dt, [class*='rotulo' i], [class*='label' i], [class*='titulo' i], [class*='legenda' i], [class*='caption' i]";
+
+    function ftextoProprio(vel) {
+        if ((vel.textContent || "").length > 300) { return ""; }
+        var vt = "";
+        for (var vn = vel.firstChild; vn; vn = vn.nextSibling) {
+            if (vn.nodeType === 3) { vt += vn.nodeValue; }
+            else if (vn.nodeType === 1 && !/^(INPUT|SELECT|TEXTAREA|BUTTON|OPTION|SCRIPT|STYLE)$/.test(vn.tagName)) { vt += ftextoProprio(vn); }
+        }
+        return vt;
+    }
+
+    function fgradeInfo(vpai) {
+        var vinfo = vgradeCache.get(vpai);
+        if (vinfo !== undefined) { return vinfo; }
+        vinfo = null;
+
+        var vjanela = vpai.ownerDocument.defaultView;
+        if (vpai.children.length >= 4 && vjanela) {
+            var vcs = vjanela.getComputedStyle(vpai);
+            if (vcs && (vcs.display == "grid" || vcs.display == "inline-grid")) {
+                var vncols = String(vcs.gridTemplateColumns || "").replace(/\[[^\]]*\]/g, " ").split(/\s+/).filter(Boolean).length;
+                if (vncols >= 2 && vpai.children.length > vncols) {
+                    var vok = true;
+                    for (var i = 0; i < vncols && vok; i++) {
+                        var vt = ftextoProprio(vpai.children[i]).replace(/\s+/g, " ").trim();
+                        vok = vt.length > 0 && vt.length <= 40 && !/\d/.test(vt);
+                    }
+                    if (vok) { vinfo = {ncols: vncols}; }
+                }
+            }
+        }
+
+        vgradeCache.set(vpai, vinfo);
+        return vinfo;
+    }
+
+    function fcolunaPar(vcab, vcel) {
+        var vt = ftextoProprio(vcab);
+        return (fnorm(vt) ? {chave: fchave(vt), texto: flimpaRotulo(vt), celula: vcel} : null);
+    }
+
+    function fcolunaGrade(vel) {
+        var vcel = vel.closest("[role=gridcell], [role=cell]");
+        if (vcel) {
+            var vgrade = vcel.closest("[role=grid], [role=table], [role=treegrid]");
+            var vlinha = vcel.closest("[role=row]");
+            if (vgrade && vlinha) {
+                var vcabs = vgrade.querySelectorAll("[role=columnheader]");
+                var vindice = vcel.getAttribute("aria-colindex");
+                var vcab = null;
+                for (var i = 0; vindice && i < vcabs.length; i++) { if (vcabs[i].getAttribute("aria-colindex") == vindice) { vcab = vcabs[i]; } }
+                if (!vcab) {
+                    var vcels = Array.prototype.filter.call(vlinha.children, function (vc) {
+                        return /^(gridcell|cell|rowheader|columnheader)$/.test(vc.getAttribute("role") || "");
+                    });
+                    vcab = vcabs[vcels.indexOf(vcel)] || null;
+                }
+                if (vcab) { return fcolunaPar(vcab, vcel); }
+            }
+        }
+
+        for (var vn = 0, ve = vel; ve && vn < 3; vn++, ve = ve.parentElement) {
+            var vpai = ve.parentElement;
+            if (!vpai || vpai === document.body || vpai === document.documentElement) { break; }
+            var vinfo = fgradeInfo(vpai);
+            if (vinfo) {
+                var vidx = Array.prototype.indexOf.call(vpai.children, ve);
+                if (vidx < vinfo.ncols) { return null; }
+                return fcolunaPar(vpai.children[vidx % vinfo.ncols], ve);
+            }
+        }
+        return null;
+    }
+
+    function fcoluna(vel) {
+        var vcel = vel.closest("td");
+        if (vcel) {
+            var vpar = fcabecalhoPar(vcel);
+            return (vpar ? {chave: vpar[0], texto: flimpaRotulo(vpar[1]), celula: vcel} : null);
+        }
+        return fcolunaGrade(vel);
+    }
+
+    function frotuloElemento(vel) {
+        if ((vel.textContent || "").length > 60 || vel.closest("[data-mascara-ui]")) { return null; }
+        var vt = ftextoProprio(vel).replace(/\s+/g, " ").trim().replace(/\s*:$/, "");
+        if (!vt || vt.length > 40) { return null; }
+        if (vel.tagName == "LABEL" || vel.tagName == "DT") { return {texto: vt, forte: true}; }
+        if (vel.matches(SEL_ROTULO) || vel.tagName == "B" || vel.tagName == "STRONG") { return {texto: vt, forte: false}; }
+        return null;
+    }
+
+    function frotuloCampo(vel) {
+        var vctl = (vel.tagName == "OPTION" || vel.tagName == "OPTGROUP" ? vel.closest("select") : vel);
+        if (!vctl) { return null; }
+
+        var vcampo = /^(INPUT|SELECT|TEXTAREA)$/.test(vctl.tagName);
+        if (vcampo) {
+            var varia = (vctl.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim();
+            if (varia && varia.length <= 40) { return {texto: varia, forte: true}; }
+            if (vctl.labels && vctl.labels.length > 0) {
+                var vrl = frotuloElemento(vctl.labels[0]);
+                if (vrl) { return {texto: vrl.texto, forte: true}; }
+            }
+            var vref = (vctl.getAttribute("aria-labelledby") || "").split(/\s+/)[0];
+            var vrefEl = (vref ? vctl.ownerDocument.getElementById(vref) : null);
+            if (vrefEl) {
+                var vtr = ftextoProprio(vrefEl).replace(/\s+/g, " ").trim();
+                if (vtr && vtr.length <= 40) { return {texto: vtr, forte: true}; }
+            }
+        }
+
+        for (var vn = 0, ve = vctl; ve && vn < 2; vn++, ve = ve.parentElement) {
+            if (/^(TD|TH|TR|TABLE|TBODY|THEAD|BODY|HTML|FORM)$/.test(ve.tagName)) { break; }
+            if (vn > 0 && (ve.textContent || "").length > 150) { break; }
+            var vant = ve.previousElementSibling;
+            var vr = (vant ? frotuloElemento(vant) : null);
+            if (!vr && vcampo) {
+                var vprox = ve.nextElementSibling;
+                if (vprox && vprox.tagName == "LABEL") { vr = frotuloElemento(vprox); }
+            }
+            if (vr) { return vr; }
+        }
+        return null;
+    }
+
+    var GRUPOS_GRAFICO = {"dxc-arg-elements": "eixo", "dxc-val-elements": "valores", "dxc-legend": "legenda", "dxc-item": "legenda",
+                          "dxc-labels": "r\u00f3tulos", "dxc-labels-group": "r\u00f3tulos"};
+
+    function fchaveGrafico(vel) {
+        if (!/^(text|tspan)$/i.test(vel.tagName)) { return null; }
+        var vsvg = vel.closest("svg");
+        if (!vsvg) { return null; }
+        var vg = vel.closest("g[class]");
+        var vgrupo = (vg && vsvg.contains(vg) ? String(vg.getAttribute("class")).trim().split(/\s+/)[0] : "svg");
+        var vdono = vsvg.closest("[id]");
+        return (vdono ? "#" + vdono.id : location.pathname) + " " + vgrupo;
+    }
+
+    function fnomeGrafico(vchave) {
+        var vp = String(vchave).split(" ");
+        return vp[0].replace(/^#/, "").split("/").pop() + " (" + (GRUPOS_GRAFICO[vp[1]] || vp[1]) + ")";
+    }
+
+    function frotuloGrafico(vel) {
+        var vsvg = vel.closest("svg");
+        var vtit = (vsvg && vel.closest(".dxc-arg-elements") ? vsvg.querySelector(".dxc-arg-title") : null);
+        var vt = (vtit ? flimpaRotulo(vtit.textContent) : null);
+        return vt || "Dado";
+    }
+
+    function fcategoriaGrafico(vel) {
+        if (vel.namespaceURI !== "http://www.w3.org/2000/svg") { return null; }
+        var veixo = vel.closest(".dxc-arg-elements, .dxc-val-elements");
+        if (!veixo) { return null; }
+        var vsvg = veixo.closest("svg");
+        if (!vsvg) { return null; }
+        var vlado = (veixo.classList.contains("dxc-arg-elements") ? "arg" : "val");
+        var vtit = vsvg.querySelector(".dxc-" + vlado + "-title");
+        var vt = (vtit ? vtit.textContent : "");
+        if (!fnorm(vt) && vlado == "arg") {
+            var vtg = vsvg.querySelector(".dxc-title");
+            vt = (vtg ? vtg.textContent : "");
+        }
+        var vcat = fpalavraCat(vt);
+        return (fativa(vcat) ? {cat: vcat, rotulo: (fehPalavra(vt) ? flimpaRotulo(vt) : null)} : null);
     }
 
     function fids(vel) {
@@ -766,11 +1038,25 @@
         return (vt.length > 0 && vt.length <= 40 ? vt : null);
     }
 
+    function fparRotuloValor(vcel) {
+        var vlinha = vcel.parentElement;
+        if (!vlinha || !vlinha.cells || vlinha.classList.contains("header-fixa") || vlinha.classList.contains("header")) { return false; }
+        var vqtd = vlinha.cells.length;
+        if ((vqtd != 2 && vqtd != 4) || vcel.cellIndex % 2 != 1) { return false; }
+        if (!vcel.closest("table")) { return false; }
+        var vcabs = fcabsCelula(vcel);
+        if (!vcabs) { return true; }
+        var vcab = vcabs[fcolunaDaCelula(vcel)];
+        return !vcab || !fnorm(vcab[1]);
+    }
+
     function frotuloVizinho(vel) {
         var vcel = vel.closest("td");
         if (vcel && !vcel.closest("thead,tfoot")) {
             var vant = vcel.previousElementSibling;
-            if (vant && (vant.tagName == "TH" || /:\s*$/.test(vant.textContent))) { return ftextoRotulo(vant.textContent); }
+            if (vant && (vant.tagName == "TH" || /:\s*$/.test(vant.textContent) || (fparRotuloValor(vcel) && (fehPalavra(vant.textContent) || frotuloForte(vant.textContent))))) {
+                return ftextoRotulo(vant.textContent);
+            }
         }
 
         for (var vn = 0, ve = vel; ve && vn < 2; vn++, ve = ve.parentElement) {
@@ -790,35 +1076,71 @@
 
     function fativa(vcat) { return vcat && S.cat[GRUPO_CAT[vcat] || "pessoa"] !== false; }
 
+    var vprograma = null;
+
+    function fprograma() {
+        if (vprograma) { return vprograma; }
+        var vrel = /^\/sistema\/reports\//i.test(location.pathname || "");
+        var vspan = document.querySelector(".page_header .programa");
+        var m = (vspan ? /([A-Za-z0-9_-]+)\s*$/.exec(vspan.textContent.trim()) : null);
+        if (m) { vprograma = m[1].toLowerCase(); return vprograma; }
+        var vnome = (location.pathname || "").split("/").pop().replace(/\.[A-Za-z0-9]+$/, "").toLowerCase() || location.hostname;
+        if (vrel && document.readyState == "loading") { return vnome; }
+        vprograma = vnome;
+        return vprograma;
+    }
+
+    function fregraVale(vr) { return !vr.programa || vr.programa == fprograma(); }
+
     function fclassifica(vel) {
         if (!vel || vel.closest("[data-mascara-ui]")) { return {pular: true}; }
 
         var vtag = vel.tagName;
-        if (vtag == "SCRIPT" || vtag == "STYLE" || vtag == "NOSCRIPT" || vtag == "TEXTAREA" || vel.isContentEditable) { return {pular: true}; }
+        if (vtag == "SCRIPT" || vtag == "STYLE" || vtag == "NOSCRIPT" || vtag == "TEXTAREA" || vel.closest(SEL_EDITAVEL)) { return {pular: true}; }
 
-        var vcel = vel.closest("td");
-        var vcab = fcabecalho(vcel);
+        var vcol = fcoluna(vel);
+        var vcab = (vcol ? vcol.chave : null);
+        vcolunaUltima = vcol;
         var vids = fids(vel);
+        var vgraf;
 
         for (var i = 0; i < S.regras.length; i++) {
             var vr = S.regras[i];
-            if ((vr.tipo == "coluna" && vcab && vcab == vr.valor) || (vr.tipo == "id" && vids.indexOf(vr.valor) >= 0)) {
+            if (vr.tipo == "grafico" && vgraf === undefined) { vgraf = fchaveGrafico(vel); }
+            if (!fregraVale(vr)) { continue; }
+            if ((vr.tipo == "coluna" && vcab && vcab == vr.valor) || (vr.tipo == "id" && vids.indexOf(vr.valor) >= 0) ||
+                (vr.tipo == "grafico" && vgraf && vgraf == vr.valor)) {
                 return (vr.excluir ? {excluido: true} : {cat: "manual", regra: vr, rotulo: vr.nome || flimpaRotulo(vr.valor)});
             }
         }
 
-        for (var p = 0; p < PCP.length; p++) {
+        for (var p = 0; p < PCP.length && vel.closest(SEL_PCP_ALVO); p++) {
             if (vel.closest(PCP[p].sel)) { return (fativa(PCP[p].cat) ? {cat: PCP[p].cat, rotulo: PCP[p].rotulo || null} : null); }
         }
 
         if (vcab) {
             var vcc = fpalavraCat(vcab);
-            if (fativa(vcc)) { return {cat: vcc, rotulo: fcabecalhoTexto(vcel)}; }
+            if (fativa(vcc)) { return {cat: vcc, rotulo: vcol.texto || null}; }
         }
+
+        if (vcab && RE_DESCRICAO.test(vcab) && vcol.celula.tagName == "TD") {
+            var vant = fcabAnterior(vcol.celula);
+            var vca = (vant ? fpalavraCat(vant[0]) : null);
+            if (fativa(vca) && CAT_DESCRITA.indexOf(vca) >= 0) { return {cat: vca, rotulo: vcol.texto || flimpaRotulo(vant[1])}; }
+        }
+
+        var vcg = fcategoriaGrafico(vel);
+        if (vcg) { return vcg; }
 
         for (var k = 0; k < vids.length; k++) {
             var vci = fidInfo(vids[k]);
             if (vci && fativa(vci.cat)) { return {cat: vci.cat, rotulo: vci.rotulo}; }
+        }
+
+        var vrc = frotuloCampo(vel);
+        if (vrc) {
+            var vcrc = fpalavraCat(vrc.texto);
+            if (fativa(vcrc)) { return {cat: vcrc, rotulo: (vrc.forte || fehPalavra(vrc.texto) ? flimpaRotulo(vrc.texto) : null)}; }
         }
 
         var vrot = frotuloVizinho(vel);
@@ -872,6 +1194,7 @@
         if (!vpai) { return; }
         if (vpai.tagName == "OPTION" && !vpai.hasAttribute("value")) { return; }
 
+        vcolunaUltima = null;
         var vc = fclassifica(vpai);
         if (vc && (vc.pular || vc.excluido)) { return; }
 
@@ -880,19 +1203,222 @@
             if (fehPalavra(v) || /:\s*$/.test(v)) { return; }
             vnovo = ftextoFake(v, vc.cat, !!vc.regra, vc.rotulo);
         } else {
-            vnovo = flinhaRotulo(v);
-            if (vnovo === null) { vnovo = fglobalTexto(v); }
+            vrotuloColuna = (vcolunaUltima ? vcolunaUltima.texto : null);
+            try { vnovo = ftrocaSemCategoria(vno, vpai, v); } finally { vrotuloColuna = null; }
         }
 
-        if (vnovo !== v) { ftrocaNo(vno, vnovo); }
+        if (vnovo !== v) {
+            ftrocaNo(vno, vnovo);
+            if (vc && vc.cat) { fguardaMesmo(v, vnovo); }
+        }
+    }
+
+    var vcolunaUltima = null;
+    var vrotuloColuna = null;
+
+    function ftrocaSemCategoria(vno, vpai, v) {
+        var vnovo = (vrotuloColuna ? null : fmesmoTexto(v));
+        if (vnovo === null && fehTextoFixo(v, vpai)) { vnovo = ftextoFixo(vno, v); }
+        if (vnovo === null) { vnovo = fassinaturaNo(vno, v); }
+        if (vnovo === null && RE_VARIOS_ROTULOS.test(v)) {
+            vnovo = fsegmentosRotulo(v);
+            if (vnovo !== null) { vnovo = fglobalTexto(vnovo); }
+        }
+        if (vnovo === null) { vnovo = flinhaRotulo(v); }
+        if (vnovo === null) { vnovo = fglobalTexto(v); }
+        return vnovo;
+    }
+
+    var RE_SEPARADOR  = /^[\s=+|-]*[-=]{3,}[\s=+|-]*$/;
+    var RE_SUBLINHADO = /^\s*_{6,}\s*$/;
+    var RE_NOME_SOLTO = /^[A-Za-z\u00c0-\u00ff'.]+(?: [A-Za-z\u00c0-\u00ff'.]+)+$/;
+
+    var RE_LINHA_BANCO = /\b(?:Bco|Banco)\.?\s*:[\s\S]*\bAg\.?\s*:/i;
+    var RE_CONTA_CC    = /^(\s*C\.?\s?C\.?\s*:\s*)(\S[\s\S]*)$/i;
+    var RE_VARIOS_ROTULOS = /[^\s:]:\s*\S[^:]*?\s{2,}[^\s:][^:]{0,30}:/;
+
+    function fehTextoFixo(v, vpai) {
+        if (!/\n|\S {2,}\S/.test(v)) { return false; }
+        if (vpai.closest("pre, xmp, listing, plaintext")) { return true; }
+        return /white-space\s*:\s*pre/i.test(vpai.getAttribute("style") || "");
+    }
+
+    function fcolunasTraco(vlinha, vtitulos) {
+        var vcols = [], m, vre = /[-=]{2,}/g;
+        while ((m = vre.exec(vlinha))) { vcols.push({ini: m.index, fim: m.index + m[0].length}); }
+        vcols.forEach(function (vc) {
+            var vt = vtitulos.map(function (vl) { return vl.substring(vc.ini, vc.fim); }).join(" ").replace(/\s+/g, " ").trim();
+            var vcat = (vt ? fpalavraCat(vt) : null);
+            if (fativa(vcat)) { vc.cat = vcat; vc.rotulo = flimpaRotulo(vt); }
+        });
+        return (vcols.some(function (vc) { return vc.cat; }) ? vcols : null);
+    }
+
+    function fencaixa(vfake, vlargura) {
+        if (vfake.length > vlargura) { return vfake.substring(0, vlargura); }
+        while (vfake.length < vlargura) { vfake += " "; }
+        return vfake;
+    }
+
+    function fcabeNaGrade(vl, vcols, vdesloc) {
+        for (var c = 0; c + 1 < vcols.length; c++) {
+            for (var g = vcols[c].fim; g < vcols[c + 1].ini; g++) {
+                var vch = vl.charAt(g - vdesloc);
+                if (vch && vch != " " && vch != "\t") { return false; }
+            }
+        }
+        return true;
+    }
+
+    function flinhaColunas(vl, vcols, vdesloc) {
+        if (!fcabeNaGrade(vl, vcols, vdesloc)) { return null; }
+        var vmudou = false, r = vl;
+        for (var c = vcols.length - 1; c >= 0; c--) {
+            var vc = vcols[c];
+            if (!vc.cat) { continue; }
+            var vini = vc.ini - vdesloc;
+            var vfim = (c + 1 < vcols.length ? vcols[c + 1].ini : Math.max(vc.fim, vl.length + vdesloc)) - vdesloc;
+            if (vini < 0) { vini = 0; }
+            if (vini >= r.length || vfim <= vini) { continue; }
+            var vfatia = r.substring(vini, vfim);
+            var vcore = vfatia.trim();
+            if (!vcore || fehPalavra(vcore) || !/[A-Za-z\u00c0-\u00ff]/.test(vcore) || /:\s*$/.test(vcore) || RE_TOTAL.test(vcore)) { continue; }
+            var vfake = ftextoFake(vcore, vc.cat, false, vc.rotulo);
+            if (vfake === vcore) { continue; }
+            var vantes = vfatia.match(/^\s*/)[0];
+            var vnovo = vantes + vfake;
+            vnovo = (c + 1 < vcols.length ? fencaixa(vnovo, vfatia.length) : vnovo);
+            r = r.substring(0, vini) + vnovo + r.substring(vfim);
+            vmudou = true;
+        }
+        return (vmudou ? r : null);
+    }
+
+    function fsegmentosRotulo(vl) {
+        var vpartes = vl.split(/(\s{2,})/);
+        var vmudou = false;
+        var vbanco = fativa("bancario") && RE_LINHA_BANCO.test(vl);
+        for (var i = 0; i < vpartes.length; i += 2) {
+            var vs = vpartes[i];
+            if (!vs) { continue; }
+            var vcc = (vbanco ? RE_CONTA_CC.exec(vs) : null);
+            if (vcc) { vpartes[i] = vcc[1] + ftextoFake(vcc[2], "bancario", false, "Conta"); vmudou = true; continue; }
+            var vr = flinhaRotulo(vs);
+            if (vr !== null) { vpartes[i] = vr; vmudou = true; continue; }
+            var vprox = vpartes[i + 2];
+            if (!vprox || /\d/.test(vs) || vs.trim().length > 40 || ftokensCab(vs).length > 4 || fehPalavra(vprox) || /:\s*$/.test(vprox)) { continue; }
+            var vcat = fpalavraCat(vs);
+            if (!fativa(vcat)) { continue; }
+            var vfake = ftextoFake(vprox, vcat, false, flimpaRotulo(vs));
+            if (vfake !== vprox) { vpartes[i + 2] = vfake; vmudou = true; i += 2; }
+        }
+        return (vmudou ? vpartes.join("") : null);
+    }
+
+    function fassinaturaLinha(vl) {
+        var vcore = vl.trim();
+        if (!fativa("pessoa") || vcore.length < 5 || vcore.length > 80 || !RE_NOME_SOLTO.test(vcore)) { return null; }
+        if (fehPalavra(vcore) || fpalavraCat(vcore)) { return null; }
+        var vfake = ftextoFake(vl, "pessoa", false, "Assinatura");
+        return (vfake === vl ? null : vfake);
+    }
+
+    function ftextoFixo(vno, v) {
+        var vpre = vno.parentElement && vno.parentElement.closest("pre");
+        var vest = (vpre && vno.previousSibling ? vestadoPre.get(vpre) : null) || {cols: null, assina: false, desloc: 0};
+        var vlinhas = v.split(/(\r?\n|\f)/);
+        var vtitulo = {};
+
+        for (var i = 0; i < vlinhas.length; i += 2) {
+            if (!RE_SEPARADOR.test(vlinhas[i]) || vlinhas[i].trim().length < 3) { continue; }
+            var vtits = [];
+            for (var j = i - 2; j >= 0 && vtits.length < 2 && typeof vlinhas[j] === "string" && vlinhas[j].trim() && !RE_SEPARADOR.test(vlinhas[j]); j -= 2) {
+                vtits.unshift(vlinhas[j]);
+                vtitulo[j] = true;
+            }
+            vlinhas[i] = {sep: vlinhas[i], cols: fcolunasTraco(vlinhas[i], vtits)};
+        }
+
+        for (var k = 0; k < vlinhas.length; k += 2) {
+            var vl = vlinhas[k];
+            var vdesloc = (k == 0 ? vest.desloc : 0);
+            if (k > 0 && vlinhas[k - 1] === "\f") { vest.cols = null; }
+            if (typeof vl === "object") { vest.cols = vl.cols; vest.assina = false; vlinhas[k] = vl.sep; continue; }
+            if (vtitulo[k] || !vl.trim()) { continue; }
+            if (RE_SUBLINHADO.test(vl)) { vest.assina = true; continue; }
+            var vnova = null;
+            if (vest.assina) { vnova = fassinaturaLinha(vl); vest.assina = false; }
+            if (vnova === null && vest.cols) { vnova = flinhaColunas(vl, vest.cols, vdesloc); }
+            if (vnova === null) { vnova = fsegmentosRotulo(vl); }
+            if (vnova !== null) { vlinhas[k] = vnova; }
+        }
+
+        var vult = vlinhas[vlinhas.length - 1];
+        vest.desloc = (vlinhas.length == 1 ? vest.desloc : 0) + vult.length;
+        if (vpre) { vestadoPre.set(vpre, vest); }
+        return fglobalTexto(vlinhas.join(""));
+    }
+
+    function ftextoAntes(vno) {
+        for (var vp = vno.previousSibling; vp; vp = vp.previousSibling) {
+            if (vp.nodeType === 3 && !vp.nodeValue.trim()) { continue; }
+            if (vp.nodeType === 1 && vp.tagName == "BR") { continue; }
+            return vp.textContent || "";
+        }
+        var vpai = vno.parentElement;
+        var vcel = (vpai ? vpai.closest("td") : null);
+        if (vcel && vcel.parentElement && vcel.textContent.trim() === vno.nodeValue.trim()) {
+            var vant = vcel.parentElement.previousElementSibling;
+            var vc = (vant && vant.cells ? vant.cells[vcel.cellIndex] : null);
+            return (vc ? vc.textContent : "");
+        }
+        var vprev = (vpai && vpai.textContent.trim() === vno.nodeValue.trim() ? vpai.previousElementSibling : null);
+        return (vprev ? vprev.textContent : "");
+    }
+
+    function fassinaturaNo(vno, v) {
+        if (!RE_NOME_SOLTO.test(v.trim()) || !RE_SUBLINHADO.test(ftextoAntes(vno))) { return null; }
+        return fassinaturaLinha(v);
+    }
+
+    function fmesmoTexto(v) {
+        var vk = fchave(v);
+        var vfake = (vk.length >= 3 ? vmapaTexto[vk] : undefined);
+        if (vfake === undefined) { return null; }
+        return v.replace(v.trim(), function () { return vfake; });
+    }
+
+    function fguardaMesmo(vreal, vfake) {
+        var vk = fchave(vreal);
+        var vf = String(vfake).trim();
+        if (vk.length < 3 || vk.length > 120 || !/[A-Z]/.test(vk) || vf === String(vreal).trim() || fehPalavra(vreal)) { return; }
+        if (vqtdMapa >= 20000) { vmapaTexto = Object.create(null); vqtdMapa = 0; }
+        if (vmapaTexto[vk] === undefined) { vqtdMapa++; }
+        vmapaTexto[vk] = vf;
+    }
+
+    function ftituloFake(vv) {
+        var vmesmo = fmesmoTexto(vv);
+        if (vmesmo !== null) { return vmesmo; }
+        var vpartes = vv.split(/(\r?\n)/);
+        for (var i = 0; i < vpartes.length; i += 2) {
+            var vl = flinhaRotulo(vpartes[i]);
+            if (vl === null) { vl = fmesmoTexto(vpartes[i]); }
+            if (vl !== null) { vpartes[i] = vl; }
+        }
+        return fglobalTexto(vpartes.join(""));
     }
 
     function fprocessaAtributos(vel) {
         ["title", "placeholder", "alt"].forEach(function (vnome) {
             var vv = vel.getAttribute(vnome);
-            if (!vv) { return; }
-            var vn = fglobalTexto(vv);
-            if (vn !== vv) { vtrocas.push({el: vel, attr: vnome, orig: vv, fake: vn}); vel.setAttribute(vnome, vn); }
+            if (!vv || (vnome == "title" && vtituloFake.get(vel) === vv)) { return; }
+            var vn = (vnome == "title" ? ftituloFake(vv) : fglobalTexto(vv));
+            if (vn !== vv) {
+                vtrocas.push({el: vel, attr: vnome, orig: vv, fake: vn});
+                if (vnome == "title") { vtituloFake.set(vel, vn); }
+                vel.setAttribute(vnome, vn);
+            }
         });
     }
 
@@ -988,6 +1514,7 @@
         if (vv !== vi.valor) {
             vi.valor = vv;
             vi.fake  = ftextoFake(vv, vi.cat, vi.naoAprende, vi.rotulo);
+            if (vi.fake !== vv && vi.cat != "global") { fguardaMesmo(vv, vi.fake); }
             vi.label.textContent = vi.fake;
             festiloRotulo(vi);
         }
@@ -1151,23 +1678,65 @@
         if (!vliga && vestiloConferir) { vestiloConferir.remove(); }
     }
 
-    function frestaura() {
-        for (var i = vtrocas.length - 1; i >= 0; i--) {
-            var vt = vtrocas[i];
-            if (vt.no) { if (vt.no.nodeValue === vt.fake) { vt.no.nodeValue = vt.orig; } }
-            else if (vt.img) {
-                if (vt.fake === null || vt.img.getAttribute("src") === vt.fake) {
-                    vt.img.setAttribute("src", vt.src);
-                    if (vt.srcset !== null) { vt.img.setAttribute("srcset", vt.srcset); }
-                }
-                vt.img.style.visibility = vt.vis;
+    function fdesfazTroca(vt) {
+        if (vt.no) { if (vt.no.nodeValue === vt.fake) { vt.no.nodeValue = vt.orig; } }
+        else if (vt.img) {
+            if (vt.fake === null || vt.img.getAttribute("src") === vt.fake) {
+                vt.img.setAttribute("src", vt.src);
+                if (vt.srcset !== null) { vt.img.setAttribute("srcset", vt.srcset); }
             }
-            else if (vt.fundo) { if (vt.fundo.style.backgroundImage === vt.fake) { vt.fundo.style.backgroundImage = vt.orig; } }
-            else if (vt.el.getAttribute(vt.attr) === vt.fake) { vt.el.setAttribute(vt.attr, vt.orig); }
+            vt.img.style.visibility = vt.vis;
         }
+        else if (vt.fundo) { if (vt.fundo.style.backgroundImage === vt.fake) { vt.fundo.style.backgroundImage = vt.orig; } }
+        else if (vt.el.getAttribute(vt.attr) === vt.fake) { vt.el.setAttribute(vt.attr, vt.orig); }
+    }
+
+    function freclassificaInputs(vraiz) {
+        vinputs = vinputs.filter(function (vi) {
+            if (!vraiz.contains(vi.input)) { return true; }
+            var vc = fcategoriaInput(vi.input);
+            if (!vc) {
+                if (vi.cat == "global") { return true; }
+                vi.label.remove();
+                vporInput.delete(vi.input);
+                return false;
+            }
+            if (vc.cat != vi.cat || vc.rotulo != vi.rotulo) {
+                vi.cat = vc.cat;
+                vi.rotulo = vc.rotulo;
+                vi.naoAprende = !!vc.regra;
+                vi.valor = null;
+            }
+            return true;
+        });
+        if (!vraf && vinputs.length > 0) { vraf = requestAnimationFrame(fquadro); }
+    }
+
+    function freanalisa(vraiz) {
+        vtrocas = vtrocas.filter(function (vt) {
+            var vno = vt.no || vt.el;
+            if (!vno || !vraiz.contains(vno)) { return true; }
+            fdesfazTroca(vt);
+            if (vt.no) {
+                vporNo.delete(vt.no);
+                if (vt.no.parentElement) { vt.no.parentElement.removeAttribute("data-mascara-trocado"); }
+            } else if (vt.attr == "title") {
+                vtituloFake.delete(vt.el);
+            }
+            return false;
+        });
+        freclassificaInputs(vraiz);
+        fprocessa(vraiz);
+    }
+
+    function frestaura() {
+        for (var i = vtrocas.length - 1; i >= 0; i--) { fdesfazTroca(vtrocas[i]); }
         vtrocas = [];
         vporNo = new WeakMap();
         vporImg = new WeakMap();
+        vtituloFake = new WeakMap();
+        vmapaTexto = Object.create(null);
+        vqtdMapa = 0;
 
         vinputs.forEach(function (vi) { vi.label.remove(); });
         vinputs = [];
@@ -1177,20 +1746,82 @@
         festiloConferir(false);
     }
 
+    function fraizEstrutura(vno) {
+        var vel = (vno.nodeType === 1 ? vno : vno.parentElement);
+        if (!vel || vel.closest("[data-mascara-ui]")) { return null; }
+        var vcab = vel.closest("thead, th, tr.header-fixa, .dataTables_scrollHead, [role=columnheader]");
+        if (vcab) { return vcab.closest(".dataTables_wrapper, [role=grid], [role=table], [role=treegrid]") || vcab.closest("table"); }
+        var vrot = vel.closest("label, dt, .dxc-arg-title, .dxc-val-title, .dxc-title");
+        if (vrot) { return vrot.closest("svg") || vrot.parentElement; }
+        return null;
+    }
+
+    function fraizMudanca(vm, vraizes) {
+        var vr = fraizEstrutura(vm.target);
+        if (vr) { vraizes.push(vr); return; }
+        if (vm.type != "childList" || vm.target.nodeType !== 1) { return; }
+
+        var vlistas = [vm.addedNodes, vm.removedNodes];
+        for (var l = 0; l < vlistas.length; l++) {
+            for (var i = 0; i < vlistas[l].length; i++) {
+                var vn = vlistas[l][i];
+                if (vn.nodeType === 1 && (/^(THEAD|TH|LABEL|DT)$/.test(vn.tagName) || (vn.tagName == "TR" && vn.classList.contains("header-fixa")))) {
+                    vraizes.push(vm.target.closest(".dataTables_wrapper") || vm.target.closest("table") || vm.target);
+                    return;
+                }
+            }
+        }
+    }
+
+    function fcabMudou(vraiz) {
+        var vtabs = (vraiz.tagName == "TABLE" ? [vraiz] : Array.prototype.slice.call(vraiz.querySelectorAll("table")));
+        var vmudou = false;
+        vtabs.forEach(function (vt) {
+            if (!vassinatura.has(vt)) { return; }
+            var vnova = fassinaturaCabs(fmontaCabs(vt));
+            if (vnova !== vassinatura.get(vt)) { vassinatura.set(vt, vnova); vmudou = true; }
+        });
+        return vmudou;
+    }
+
+    function freanalisaRaizes(vraizes) {
+        var vfeitas = [];
+        vraizes.forEach(function (vr) {
+            if (!vr || !vr.isConnected || vr === document.body || vr === document.documentElement) { return; }
+            if (vfeitas.some(function (vf) { return vf.contains(vr); })) { return; }
+            if ((vr.tagName == "TABLE" || vr.classList.contains("dataTables_wrapper")) && !fcabMudou(vr)) { return; }
+            vfeitas.push(vr);
+            freanalisa(vr);
+        });
+    }
+
+    var vlimiteTrocas = 30000;
+    var LIMITE_REAPLICA_LOAD = 20000;
+
     function fobservar() {
         if (!vobs) {
             vobs = new MutationObserver(function (vmuts) {
-                vcabCache = new WeakMap();
+                fzeraCabs();
+                vgradeCache = new WeakMap();
+                var vraizes = [];
                 vmuts.forEach(function (vm) {
                     if (vm.type == "characterData") { fprocessaNo(vm.target); }
-                    else if (vm.type == "attributes") { if (vm.target.tagName == "IMG") { fprocessaImagem(vm.target); } }
+                    else if (vm.type == "attributes") {
+                        if (vm.attributeName == "src") { if (vm.target.tagName == "IMG") { fprocessaImagem(vm.target); } }
+                        else if (vm.attributeName == "title") { if (!vm.target.closest("[data-mascara-ui]")) { fprocessaAtributos(vm.target); } }
+                    }
                     else { Array.prototype.forEach.call(vm.addedNodes, fprocessa); }
+                    fraizMudanca(vm, vraizes);
                 });
+                freanalisaRaizes(vraizes);
                 vobs.takeRecords();
-                if (vtrocas.length > 30000) { vtrocas = vtrocas.filter(function (vt) { return fnoDaTroca(vt).isConnected; }); }
+                if (vtrocas.length > vlimiteTrocas) {
+                    vtrocas = vtrocas.filter(function (vt) { return fnoDaTroca(vt).isConnected; });
+                    vlimiteTrocas = Math.max(30000, vtrocas.length * 2);
+                }
             });
         }
-        vobs.observe(document, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["src"]});
+        vobs.observe(document, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["src", "title", "colspan", "rowspan"]});
     }
 
     function fmarcaProtecao() {
@@ -1202,7 +1833,7 @@
     function fligar() {
         if (vligado) { return; }
         vligado = true;
-        vcabCache = new WeakMap();
+        fzeraCabs();
         festiloConferir(S.conferir);
         fprocessa(document);
         fobservar();
@@ -1222,7 +1853,7 @@
         if (!vligado) { return; }
         if (vobs) { vobs.disconnect(); }
         frestaura();
-        vcabCache = new WeakMap();
+        fzeraCabs();
         vregexSujo = true;
         festiloConferir(S.conferir);
         fprocessa(document);
@@ -1230,12 +1861,28 @@
         fmarcaProtecao();
     }
 
+    function freaplica(vsilencioso) {
+        var vtopo = (window === window.top);
+        if (!vligado) {
+            if (!vsilencioso && vtopo && fsitePermitido()) { ftoast("Ative a prote\u00e7\u00e3o primeiro (Alt+Shift+M)"); }
+            return;
+        }
+        if (vobs) { vobs.disconnect(); }
+        fzeraCabs();
+        vgradeCache = new WeakMap();
+        vassinatura = new WeakMap();
+        vregexSujo = true;
+        if (document.documentElement) { freanalisa(document.documentElement); }
+        fobservar();
+        if (!vsilencioso && vtopo) { ftoast("M\u00e1scara reaplicada nesta tela"); }
+    }
+
     function fpassaGlobal() {
         clearTimeout(vglobalTimer);
         vglobalTimer = setTimeout(function () {
             if (!vligado) { return; }
             if (vobs) { vobs.disconnect(); }
-            vcabCache = new WeakMap();
+            fzeraCabs();
             fprocessa(document);
             fobservar();
         }, 300);
@@ -1339,17 +1986,23 @@
             return {el: vel, celula: null, regra: vrImg, idx: vidxImg, acao: (vidxImg >= 0 ? "desfazer" : (vimgReg ? "naoMascarar" : "mascarar"))};
         }
 
-        var vcel = vel.closest("td");
-        var vcab = fcabecalho(vcel);
+        var vcol = fcoluna(vel);
+        var vcab = (vcol ? vcol.chave : null);
+        var vgraf = fchaveGrafico(vel);
         var vregra = null;
 
         if (vcab) {
-            vregra = {tipo: "coluna", valor: vcab, rotulo: "Coluna " + vcab, cat: fpalavraCat(vcab) || "pessoa", nome: fcabecalhoTexto(vcel)};
-            vel = vcel;
+            vregra = {tipo: "coluna", valor: vcab, rotulo: "Coluna " + vcab + " \u00b7 " + fprograma(), cat: fpalavraCat(vcab) || "pessoa",
+                      nome: vcol.texto, programa: fprograma()};
+            vel = vcol.celula;
+        } else if (vgraf) {
+            vregra = {tipo: "grafico", valor: vgraf, rotulo: "Gr\u00e1fico " + fnomeGrafico(vgraf), cat: "pessoa", nome: frotuloGrafico(vel)};
+            vel = vel.closest("g[class]") || vel;
         } else {
             var vids = fids(vel);
             if (vids.length > 0) {
-                vregra = {tipo: "id", valor: vids[0], rotulo: "Campo " + vids[0], cat: fidCat(vids[0]) || "pessoa", nome: flimpaRotulo(frotuloVizinho(vel))};
+                vregra = {tipo: "id", valor: vids[0], rotulo: "Campo " + vids[0] + " \u00b7 " + fprograma(), cat: fidCat(vids[0]) || "pessoa",
+                          nome: flimpaRotulo(frotuloVizinho(vel)), programa: fprograma()};
             } else {
                 var vtexto = fnorm(vel.textContent);
                 if (vtexto && vtexto.length <= 120) {
@@ -1361,10 +2014,12 @@
         if (!vregra) { return null; }
 
         var vidx = -1;
-        for (var i = 0; i < S.regras.length; i++) { if (S.regras[i].tipo == vregra.tipo && S.regras[i].valor == vregra.valor) { vidx = i; } }
+        for (var i = 0; i < S.regras.length; i++) {
+            if (S.regras[i].tipo == vregra.tipo && S.regras[i].valor == vregra.valor && fregraVale(S.regras[i])) { vidx = i; }
+        }
 
         var vacao = (vidx >= 0 ? "desfazer" : (festaMascarado(vel) ? "naoMascarar" : "mascarar"));
-        return {el: vel, celula: (vcab ? vcel : null), regra: vregra, idx: vidx, acao: vacao};
+        return {el: vel, celula: (vcab ? vcol.celula : null), regra: vregra, idx: vidx, acao: vacao};
     }
 
     var ROTULO_ACAO = {mascarar: "Alt+clique: mascarar", naoMascarar: "Alt+clique: N\u00c3O mascarar", desfazer: "Alt+clique: desfazer"};
@@ -1389,7 +2044,7 @@
         var vtopo = r.top, vbase = r.bottom;
 
         if (vd.celula) {
-            var vbloco = vd.celula.closest(".dataTables_wrapper") || vd.celula.closest("table");
+            var vbloco = vd.celula.closest(".dataTables_wrapper") || vd.celula.closest("table") || vd.celula.parentElement;
             var rb = vbloco.getBoundingClientRect();
             vtopo = Math.max(rb.top, 0);
             vbase = Math.min(rb.bottom, window.innerHeight);
@@ -1451,7 +2106,7 @@
 
         var vsalva = S.regras;
         var vc = null;
-        S.regras = vsalva.filter(function (vr) { return !(vr.tipo == vd.regra.tipo && vr.valor == vd.regra.valor); });
+        S.regras = vsalva.filter(function (vr) { return !(vr.tipo == vd.regra.tipo && vr.valor == vd.regra.valor && fregraVale(vr)); });
         try { vc = fclassifica(valvo); } finally { S.regras = vsalva; }
         return !!(vc && vc.cat);
     }
@@ -1474,7 +2129,7 @@
         if (vmodo == "mascarar") {
             if ((vatual && !vatual.excluir) || (!vatual && vmascarado)) { ftoast(vd.regra.rotulo + ": j\u00e1 est\u00e1 mascarado"); return; }
             vlista.push(vd.regra);
-            ftoast(vd.regra.rotulo + ": mascarado em todas as telas");
+            ftoast(vd.regra.rotulo + ": mascarado" + (vd.regra.programa ? " neste programa" : (vd.regra.tipo == "grafico" ? "" : " em todas as telas")));
         } else {
             if ((vatual && vatual.excluir) || (!vatual && !vmascarado)) { ftoast(vd.regra.rotulo + ": j\u00e1 aparece o dado real"); return; }
             if (!vatual || fautomatico(vd)) {
@@ -1482,7 +2137,7 @@
                 vlista.push(vd.regra);
                 if (vd.regra.tipo == "texto") { fesqueceNome(vd.regra.valor); }
             }
-            ftoast(vd.regra.rotulo + ": N\u00c3O mascarar" + (vd.regra.tipo == "coluna" ? " em todas as telas (desfazer: painel > Ajustes manuais)" : ""));
+            ftoast(vd.regra.rotulo + ": N\u00c3O mascarar" + (vd.regra.tipo == "coluna" ? " neste programa (desfazer: painel > Ajustes manuais)" : ""));
         }
 
         try { chrome.storage.local.set({regras: vlista}); } catch (e) {}
@@ -1495,6 +2150,7 @@
         chrome.runtime.onMessage.addListener(function (vmsg) {
             if (vmsg && (vmsg.mascaraMenu == "mascarar" || vmsg.mascaraMenu == "naoMascarar")) { fmenu(vmsg.mascaraMenu); }
             if (vmsg && typeof vmsg.gmAviso == "string" && window === window.top) { ftoast(vmsg.gmAviso, "#b42318"); }
+            if (vmsg && vmsg.gmReaplicar === true) { freaplica(false); }
         });
     } catch (e) {}
 
@@ -1528,6 +2184,9 @@
 
     document.addEventListener("keyup", function (ev) { if (ev.key == "Alt") { fescondePreview(); } }, true);
     window.addEventListener("blur", fescondePreview);
+    window.addEventListener("load", function () {
+        setTimeout(function () { if (document.getElementsByTagName("*").length <= LIMITE_REAPLICA_LOAD) { freaplica(true); } }, 0);
+    });
 
     /* ---------------------------------------------------------------------
        Estado (chrome.storage): painel e outras janelas mudam, todas seguem
