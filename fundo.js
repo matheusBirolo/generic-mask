@@ -13,6 +13,95 @@ var NOMES_ACAO = "[?&](?:v?(?:acao|opcao|modo|proc|operacao)|vpad_proc|vtipo_aca
 var TIPOS = ["main_frame", "sub_frame", "stylesheet", "script", "image", "font", "object", "xmlhttprequest",
              "ping", "csp_report", "media", "websocket", "other"];
 var ID_REDE = 100;
+var METODOS_ENVIO = ["post", "put", "patch", "delete"];
+
+function fliberaSessao() {
+    try { chrome.storage.session.setAccessLevel({accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS"}, function () { void chrome.runtime.lastError; }); } catch (e) {}
+}
+
+fliberaSessao();
+
+function fnomesParaSessao(vall) {
+    var vnomes = {};
+    for (var k in vall) { if (k.indexOf("n:") == 0) { vnomes[k] = vall[k]; } }
+    var vchaves = Object.keys(vnomes);
+    if (vchaves.length == 0) { return; }
+    chrome.storage.session.set(vnomes, function () {
+        void chrome.runtime.lastError;
+        chrome.storage.local.remove(vchaves);
+    });
+}
+
+chrome.storage.local.get(null, fnomesParaSessao);
+
+var vregRodando = false;
+var vregDeNovo  = false;
+var vregAvisar  = [];
+
+function fpadraoSite(vsite) {
+    try { return new URL(vsite).origin + "/*"; } catch (e) { return ""; }
+}
+
+function fsitesComPermissao(vsites, vfim) {
+    var vpadroes = (vsites || []).map(fpadraoSite).filter(Boolean);
+    var vaceitos = [];
+    var vfalta = vpadroes.length;
+    if (vfalta == 0) { vfim(vaceitos); return; }
+    vpadroes.forEach(function (vp) {
+        chrome.permissions.contains({origins: [vp]}, function (vtem) {
+            void chrome.runtime.lastError;
+            if (vtem) { vaceitos.push(vp); }
+            if (--vfalta == 0) { vfim(vaceitos); }
+        });
+    });
+}
+
+function fregistraScripts(vdepois) {
+    if (vdepois) { vregAvisar.push(vdepois); }
+    if (vregRodando) { vregDeNovo = true; return; }
+    vregRodando = true;
+
+    var vfim = function () {
+        void chrome.runtime.lastError;
+        vregRodando = false;
+        if (vregDeNovo) { vregDeNovo = false; fregistraScripts(); return; }
+        var vlista = vregAvisar;
+        vregAvisar = [];
+        vlista.forEach(function (f) { f(); });
+    };
+
+    chrome.storage.local.get("sites", function (vr) {
+        fsitesComPermissao(vr.sites, function (vpadroes) {
+            chrome.scripting.getRegisteredContentScripts(function (vatuais) {
+                void chrome.runtime.lastError;
+                vatuais = vatuais || [];
+                var vids = vatuais.map(function (s) { return s.id; });
+                var vchave = vpadroes.slice().sort().join(" ");
+                var viguais = vatuais.length == 2 && vatuais.every(function (s) { return (s.matches || []).slice().sort().join(" ") == vchave; });
+                if (vpadroes.length > 0 && viguais) { vfim(); return; }
+                var fregistra = function () {
+                    void chrome.runtime.lastError;
+                    if (vpadroes.length == 0) { vfim(); return; }
+                    chrome.scripting.registerContentScripts([
+                        {id: "gm-protege", js: ["protege.js"], matches: vpadroes, allFrames: true, matchOriginAsFallback: true,
+                         runAt: "document_start", world: "MAIN"},
+                        {id: "gm-mascara", js: ["mascara.js"], matches: vpadroes, allFrames: true, matchOriginAsFallback: true,
+                         runAt: "document_start"}
+                    ], vfim);
+                };
+                if (vids.length > 0) { chrome.scripting.unregisterContentScripts({ids: vids}, fregistra); }
+                else { fregistra(); }
+            });
+        });
+    });
+}
+
+function frecarregaAbas(vorigens) {
+    chrome.tabs.query({url: vorigens.map(function (o) { return o + "/*"; })}, function (vabas) {
+        void chrome.runtime.lastError;
+        (vabas || []).forEach(function (t) { chrome.tabs.reload(t.id); });
+    });
+}
 
 /* Uma regra por forma: o Chrome limita cada regex a 2KB compilada */
 function fregexesRede(vverbo) {
@@ -46,6 +135,8 @@ function fbloqueioRede() {
                                              requestDomains: vhosts, resourceTypes: TIPOS}});
                 });
             });
+            vnovas.push({id: ID_REDE + vnovas.length, priority: 1, action: {type: "block"},
+                         condition: {requestMethods: METODOS_ENVIO, requestDomains: vhosts, resourceTypes: TIPOS}});
         }
 
         chrome.declarativeNetRequest.getSessionRules(function (vatuais) {
@@ -96,10 +187,10 @@ function fcriaMenus() {
 }
 
 chrome.runtime.onInstalled.addListener(function () {
-    chrome.storage.local.get(Object.keys(PADRAO), function (vr) {
+    chrome.storage.local.get(null, function (vr) {
         var vnovo = {};
         for (var k in PADRAO) { if (vr[k] === undefined) { vnovo[k] = PADRAO[k]; } }
-        chrome.storage.local.set(vnovo, function () { fcriaMenus(); fbloqueioRede(); });
+        chrome.storage.local.set(vnovo, function () { fcriaMenus(); fbloqueioRede(); fregistraScripts(); });
         fbadge(vr.ativo === undefined ? PADRAO.ativo : !!vr.ativo);
     });
 });
@@ -108,6 +199,28 @@ chrome.runtime.onStartup.addListener(function () {
     chrome.storage.local.get("ativo", function (vr) { fbadge(!!vr.ativo); });
     fcriaMenus();
     fbloqueioRede();
+    fregistraScripts();
+});
+
+chrome.permissions.onAdded.addListener(function (vperm) {
+    var vnovas = (vperm.origins || []).map(function (p) { return p.replace(/\/\*$/, ""); })
+                                      .filter(function (o) { return /^https?:\/\/[^*\/]+$/.test(o); });
+    if (vnovas.length == 0) { return; }
+    chrome.storage.local.get("sites", function (vr) {
+        var vsites = vr.sites || [];
+        var vjuntas = vsites.concat(vnovas.filter(function (o) { return vsites.indexOf(o) < 0; }));
+        chrome.storage.local.set({sites: vjuntas}, function () {
+            fregistraScripts(function () { frecarregaAbas(vnovas); });
+        });
+    });
+});
+
+chrome.permissions.onRemoved.addListener(function () { fregistraScripts(); });
+
+chrome.runtime.onMessage.addListener(function (vmsg, vremetente) {
+    if (vmsg && typeof vmsg.gmRecarregar == "number" && vmsg.gmRecarregar >= 0 && !vremetente.tab) {
+        fregistraScripts(function () { chrome.tabs.reload(vmsg.gmRecarregar); });
+    }
 });
 
 chrome.commands.onCommand.addListener(function (vcmd) {
@@ -136,4 +249,5 @@ chrome.storage.onChanged.addListener(function (vmud, varea) {
     if (vmud.ativo) { fbadge(!!vmud.ativo.newValue); }
     if (vmud.ativo || vmud.conferir || vmud.protege) { fsincronizaMenus(); }
     if (vmud.ativo || vmud.protege || vmud.sites) { fbloqueioRede(); }
+    if (vmud.sites) { fregistraScripts(); }
 });

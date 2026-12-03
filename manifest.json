@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Generic Mask",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "description": "Troca dados de cliente por ficticios nas telas do ERP para gravar video. Alt+Shift+M liga/desliga; botao direito > Generic Mask marca um campo.",
   "icons": {
     "16": "icones/gm-16.png",
@@ -15,6 +15,9 @@
     "contextMenus",
     "scripting",
     "declarativeNetRequest"
+  ],
+  "optional_host_permissions": [
+    "*://*/*"
   ],
   "action": {
     "default_title": "Generic Mask",
@@ -39,7 +42,9 @@
   "content_scripts": [
     {
       "matches": [
-        "<all_urls>"
+        "*://*/webpro/*",
+        "*://*/sistema/*",
+        "*://*.agrosys.com.br/*"
       ],
       "js": [
         "protege.js"
@@ -51,7 +56,9 @@
     },
     {
       "matches": [
-        "<all_urls>"
+        "*://*/webpro/*",
+        "*://*/sistema/*",
+        "*://*.agrosys.com.br/*"
       ],
       "js": [
         "mascara.js"

@@ -320,7 +320,11 @@
 
         var vgrava = {};
         vgrava["n:" + vk] = S.nomes[vk];
-        try { chrome.storage.local.set(vgrava); } catch (e) {}
+        try { chrome.storage.session.set(vgrava, function () { void chrome.runtime.lastError; }); } catch (e) {}
+    }
+
+    function fesqueceNome(vk) {
+        try { chrome.storage.session.remove("n:" + vk, function () { void chrome.runtime.lastError; }); } catch (e) {}
     }
 
     function fexcluiTexto(vk) {
@@ -574,6 +578,11 @@
             if (vsoTh) { vrows = [vprim]; }
         }
 
+        if (!vrows) {
+            var vfixas = Array.prototype.filter.call(vtab.rows, function (r) { return r.classList.contains("header-fixa"); });
+            if (vfixas.length == 1) { vrows = vfixas; }
+        }
+
         if (!vrows) { return null; }
 
         var vgrade = [];
@@ -608,6 +617,7 @@
 
     function fcabecalhoPar(vcel) {
         if (!vcel || vcel.tagName != "TD" || vcel.closest("thead,tfoot")) { return null; }
+        if (vcel.parentElement && vcel.parentElement.classList.contains("header-fixa")) { return null; }
 
         var vtab = vcel.closest("table");
         if (!vtab) { return null; }
@@ -1277,7 +1287,7 @@
             vd.regra.excluir = true;
             vlista.push(vd.regra);
             vmsg = vd.regra.rotulo + ": N\u00c3O mascarar";
-            if (vd.regra.tipo == "texto") { try { chrome.storage.local.remove("n:" + vd.regra.valor); } catch (e) {} }
+            if (vd.regra.tipo == "texto") { fesqueceNome(vd.regra.valor); }
         } else {
             vlista.push(vd.regra);
             vmsg = vd.regra.rotulo + ": mascarar";
@@ -1337,7 +1347,7 @@
             if (!vatual || fautomatico(vd)) {
                 vd.regra.excluir = true;
                 vlista.push(vd.regra);
-                if (vd.regra.tipo == "texto") { try { chrome.storage.local.remove("n:" + vd.regra.valor); } catch (e) {} }
+                if (vd.regra.tipo == "texto") { fesqueceNome(vd.regra.valor); }
             }
             ftoast(vd.regra.rotulo + ": N\u00c3O mascarar" + (vd.regra.tipo == "coluna" ? " em todas as telas (desfazer: painel > Corre\u00e7\u00f5es)" : ""));
         }
@@ -1425,12 +1435,20 @@
     try {
         chrome.storage.local.get(null, function (vall) {
             faplica(vall || {}, false);
-            faprendeSite();
-            fatualizaEstado();
+            var fsegue = function () {
+                faprendeSite();
+                fatualizaEstado();
+            };
+            try {
+                chrome.storage.session.get(null, function (vsessao) {
+                    if (!chrome.runtime.lastError && vsessao) { faplica(vsessao, false); }
+                    fsegue();
+                });
+            } catch (e) { fsegue(); }
         });
 
         chrome.storage.onChanged.addListener(function (vmud, varea) {
-            if (varea !== "local") { return; }
+            if (varea !== "local" && varea !== "session") { return; }
 
             var vconfig = {};
             var vtemConfig = false;

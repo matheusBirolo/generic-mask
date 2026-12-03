@@ -29,6 +29,8 @@ Instalar (uma vez)
 2. Ligue "Modo do desenvolvedor" (canto superior direito).
 3. "Carregar sem compactação" e escolha esta pasta (Generic Mask).
    Já instalada? Clique no botão de recarregar (seta circular) do cartão dela.
+   Trocou a pasta por uma versão nova: recarregar é obrigatório, senão o
+   Chrome segue com parte da versão antiga.
    Não renomeie a pasta: o Chrome trata como outra extensão e perde as marcações.
    O Chrome pode pedir para aceitar a permissão nova ("bloquear conteúdo").
 4. Fixe o ícone (quebra-cabeça > alfinete).
@@ -54,25 +56,33 @@ gravações foram barradas.
 
 Onde ela age
 ------------
-Só em site do ERP: endereço com /webpro/ ou /sistema/ é reconhecido sozinho e
-libera o servidor inteiro (menu, cabeçalho e telas). Outro endereço: ícone >
-"Liberar este site". Nos demais sites (Gmail, Teams...) não faz nada.
+A extensão só carrega nas telas do ERP (endereço com /webpro/ ou /sistema/,
+em qualquer servidor de cliente), nos sites *.agrosys.com.br e nos sites
+liberados. Nos demais (Gmail, Teams, banco...) ela nem é carregada.
+Menu ou cabeçalho do ERP fora de /webpro/ e /sistema/: ícone > "Liberar este
+site". O Chrome pede permissão para aquele endereço e a página recarrega.
+Desfazer: ícone > "remover".
 
 Proteção contra gravação
 ------------------------
 Com a máscara ligada e "Bloquear gravação" marcado, fica bloqueado:
 - botão/link de Gravar, Salvar, Incluir, Excluir, Confirmar, Efetivar,
   Estornar, Aprovar, Encerrar, Reabrir, Importar;
-- chamada ao servidor de procedimento de gravação (p_grava..., pExclui...,
-  pSet..., vacao=EXCLUIR...) por ajax, formulário, troca de endereço
-  (location.href), window.open, iframe, imagem ou endereço digitado.
-Aparece o aviso vermelho "gravação bloqueada". Consulta e pesquisa funcionam.
+- qualquer envio ao servidor do ERP (POST: formulário, ajax, login), mesmo
+  sem botão de gravar;
+- chamada de procedimento de gravação por endereço (p_grava..., pExclui...,
+  pSet..., vacao=EXCLUIR...): link, location.href, window.open, iframe,
+  imagem ou endereço digitado.
+Aparece o aviso vermelho "gravação bloqueada". Consulta por endereço (GET)
+funciona; consulta que envia formulário (POST) e login ficam bloqueados:
+faça login antes de ligar a máscara.
 Para filmar a tela de inclusão: desmarque "Bloquear gravação" enquanto navega.
 
 Cuidados
 --------
-- O bloqueio cobre os nomes de gravação comuns do ERP; tela com nome fora do
-  padrão pode passar. Não use a máscara para trabalhar, só para gravar.
+- O bloqueio barra todo envio (POST) e a gravação por endereço com nome
+  comum; gravação por endereço com nome fora do padrão pode passar.
+  Não use a máscara para trabalhar, só para gravar.
 - Não troca texto dentro de imagem, PDF, gráfico desenhado em canvas nem
   caixa de texto grande (observação de várias linhas): confira antes de filmar.
 - Linhas Total, Subtotal, Média, Outros e opções "Selecione"/"Todos" não são
@@ -82,6 +92,7 @@ Cuidados
 - Logo que não tenha "logo" no nome do arquivo/classe: botão direito nela >
   Mascarar isto (uma vez; fica guardado).
 - Atalho Alt+Shift+M ocupado por outra extensão: chrome://extensions/shortcuts.
-- "Esquecer nomes e numeração" (ícone > Trocas fixas e memória) recomeça a
-  contagem em 1.
+- Os nomes reais aprendidos ficam só na memória do Chrome e somem ao fechar
+  o navegador. "Apagar tudo" (ícone > Trocas fixas e memória) limpa nomes,
+  numeração (recomeça em 1), trocas fixas e marcações de texto.
 - Na Visão PCP, use esta extensão OU a da pasta do projeto 9999 (doc/video), não as duas.

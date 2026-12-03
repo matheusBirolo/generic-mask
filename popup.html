@@ -363,8 +363,8 @@
             </div>
         </div>
         <div id="cFora" hidden>
-            <b>&#9888; Este site n&atilde;o &eacute; do ERP</b>
-            <p>A m&aacute;scara s&oacute; age nas telas do ERP. Se este endere&ccedil;o for o ERP, libere:</p>
+            <b>&#9888; P&aacute;gina n&atilde;o liberada</b>
+            <p>A m&aacute;scara s&oacute; age nas telas do ERP (/webpro/, /sistema/), nos sites da Agrosys e nos sites liberados. Se este endere&ccedil;o for o ERP (menu, cabe&ccedil;alho), libere: o Chrome pede a permiss&atilde;o e a p&aacute;gina recarrega.</p>
             <button id="liberar" class="principal" type="button">Liberar este site</button>
         </div>
         <div id="cNavegador" hidden>
@@ -389,7 +389,7 @@
 
     <div class="secao opcao">
         <label><input type="checkbox" id="protege"> Bloquear grava&ccedil;&atilde;o</label>
-        <small>Com a m&aacute;scara ligada, impede Gravar, Incluir, Excluir... para nenhum dado fict&iacute;cio ir para o banco. Desmarque s&oacute; para filmar uma tela de inclus&atilde;o.</small>
+        <small>Com a m&aacute;scara ligada, nada &eacute; enviado ao servidor do ERP: Gravar, Incluir, Excluir e qualquer envio de formul&aacute;rio (POST), inclusive login e filtro por formul&aacute;rio. Assim nenhum dado fict&iacute;cio vai para o banco. Desmarque s&oacute; para filmar uma tela que precise enviar.</small>
     </div>
 
     <details>
@@ -430,9 +430,9 @@
         <div class="corpo">
             <p class="explica">Um por linha, REAL = FICT&Iacute;CIO. Ex.: nome do usu&aacute;rio no cabe&ccedil;alho.</p>
             <textarea id="termos" placeholder="FRIGORIFICO XYZ = EMPRESA DEMO"></textarea>
-            <p class="explica">A m&aacute;scara guarda os nomes que j&aacute; trocou e o n&uacute;mero de cada um (Cliente 1, Cliente 2...), para repetir igual em qualquer tela. Esquecer recome&ccedil;a a numera&ccedil;&atilde;o.</p>
+            <p class="explica">Os nomes reais que a m&aacute;scara aprendeu ficam s&oacute; na mem&oacute;ria do Chrome e somem ao fechar o navegador. A numera&ccedil;&atilde;o (Cliente 1, Cliente 2...) fica guardada sem o nome real. Apagar tudo limpa nomes, numera&ccedil;&atilde;o, trocas fixas e marca&ccedil;&otilde;es de texto.</p>
             <div class="linha">
-                <button id="esquecer" class="acao" type="button">Esquecer nomes e numera&ccedil;&atilde;o (<span id="qtdNomes">0</span>)</button>
+                <button id="esquecer" class="acao" type="button">Apagar tudo (<span id="qtdNomes">0</span> nomes)</button>
             </div>
         </div>
     </details>

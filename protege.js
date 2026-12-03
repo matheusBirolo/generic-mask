@@ -87,8 +87,14 @@
         return false;
     }
 
-    function fbarra(vurl, vcorpo) {
-        if (!fligado() || !fgrava(vurl, vcorpo)) { return false; }
+    function fmetodoEnvia(vmetodo) {
+        var vm = String(vmetodo || "GET").toUpperCase();
+        return vm != "GET" && vm != "HEAD" && vm != "DIALOG";
+    }
+
+    function fbarra(vmetodo, vurl, vcorpo) {
+        if (!fligado()) { return false; }
+        if (!fmetodoEnvia(vmetodo) && !fgrava(vurl, vcorpo)) { return false; }
         try { document.dispatchEvent(new CustomEvent("mascaraerp-bloqueado")); } catch (e) {}
         return true;
     }
@@ -98,12 +104,13 @@
     var vsend = XMLHttpRequest.prototype.send;
 
     XMLHttpRequest.prototype.open = function (vmetodo, vurl) {
+        this.__mascaraMetodo = vmetodo;
         this.__mascaraUrl = vurl;
         return vopen.apply(this, arguments);
     };
 
     XMLHttpRequest.prototype.send = function (vcorpo) {
-        if (fbarra(this.__mascaraUrl, vcorpo)) {
+        if (fbarra(this.__mascaraMetodo, this.__mascaraUrl, vcorpo)) {
             var vxhr = this;
             setTimeout(function () {
                 try { vxhr.dispatchEvent(new ProgressEvent("error")); } catch (e) {}
@@ -118,8 +125,10 @@
     if (window.fetch) {
         var vfetch = window.fetch;
         window.fetch = function (vinput, vinit) {
-            var vurl = (typeof vinput == "string" ? vinput : (vinput && vinput.url));
-            if (fbarra(vurl, vinit && vinit.body)) { return Promise.reject(new TypeError("Generic Mask: gravacao bloqueada")); }
+            var vrequest = (vinput && typeof vinput == "object" && "url" in vinput ? vinput : null);
+            var vurl = (vrequest ? vrequest.url : vinput);
+            var vmetodo = (vinit && vinit.method) || (vrequest && vrequest.method) || "GET";
+            if (fbarra(vmetodo, vurl, vinit && vinit.body)) { return Promise.reject(new TypeError("Generic Mask: gravacao bloqueada")); }
             return vfetch.apply(this, arguments);
         };
     }
@@ -128,7 +137,7 @@
     if (navigator.sendBeacon) {
         var vbeacon = navigator.sendBeacon;
         navigator.sendBeacon = function (vurl, vdados) {
-            if (fbarra(vurl, vdados)) { return false; }
+            if (fbarra("POST", vurl, vdados)) { return false; }
             return vbeacon.apply(this, arguments);
         };
     }
@@ -138,7 +147,7 @@
     HTMLFormElement.prototype.submit = function () {
         var vcorpo = null;
         try { vcorpo = new FormData(this); } catch (e) {}
-        if (fbarra(this.getAttribute("action"), vcorpo)) { return; }
+        if (fbarra(this.getAttribute("method"), this.getAttribute("action"), vcorpo)) { return; }
         return vsubmit.apply(this, arguments);
     };
 
@@ -146,7 +155,10 @@
         var vform = ev.target;
         var vcorpo = null;
         try { vcorpo = new FormData(vform, ev.submitter || undefined); } catch (e) { try { vcorpo = new FormData(vform); } catch (e2) {} }
-        if (fbarra(vform.getAttribute && vform.getAttribute("action"), vcorpo)) {
+        var vbotao = ev.submitter;
+        var vmetodo = (vbotao && vbotao.getAttribute("formmethod")) || (vform.getAttribute && vform.getAttribute("method"));
+        var vacao = (vbotao && vbotao.getAttribute("formaction")) || (vform.getAttribute && vform.getAttribute("action"));
+        if (fbarra(vmetodo, vacao, vcorpo)) {
             ev.preventDefault();
             ev.stopImmediatePropagation();
         }
@@ -156,14 +168,14 @@
     if (window.navigation && window.navigation.addEventListener) {
         window.navigation.addEventListener("navigate", function (ev) {
             if (!ev.cancelable) { return; }
-            if (fbarra(ev.destination && ev.destination.url, ev.formData || null)) { ev.preventDefault(); }
+            if (fbarra(ev.formData ? "POST" : "GET", ev.destination && ev.destination.url, ev.formData || null)) { ev.preventDefault(); }
         });
     }
 
     /* window.open */
     var vjanela = window.open;
     window.open = function (vurl) {
-        if (fbarra(vurl, null)) { return null; }
+        if (fbarra("GET", vurl, null)) { return null; }
         return vjanela.apply(this, arguments);
     };
 
@@ -177,7 +189,7 @@
             enumerable: vdesc.enumerable,
             get: vdesc.get,
             set: function (v) {
-                if (fbarra(v, null)) { return; }
+                if (fbarra("GET", v, null)) { return; }
                 vdesc.set.call(this, v);
             }
         });
@@ -185,7 +197,7 @@
 
     var vsetAttr = Element.prototype.setAttribute;
     Element.prototype.setAttribute = function (vnome, vvalor) {
-        if ((this.tagName == "IFRAME" || this.tagName == "FRAME") && String(vnome).toLowerCase() == "src" && fbarra(vvalor, null)) { return; }
+        if ((this.tagName == "IFRAME" || this.tagName == "FRAME") && String(vnome).toLowerCase() == "src" && fbarra("GET", vvalor, null)) { return; }
         return vsetAttr.apply(this, arguments);
     };
 })();

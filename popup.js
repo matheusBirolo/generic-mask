@@ -3,7 +3,7 @@ var CATS_PADRAO = {pessoa: true, empresa: true, local: true, documento: true, co
                    bancario: true, credencial: true, nascimento: true, valor: false};
 var vestado = {ativo: false, cat: CATS_PADRAO, regras: [], termos: "", sites: [], protege: true, conferir: false};
 var vtimerTermos = null;
-var vaba = {id: -1, origem: "", erp: false, frames: null};
+var vaba = {id: -1, origem: "", erp: false, frames: null, topo: null, permissao: false};
 
 function fid(v) { return document.getElementById(v); }
 
@@ -22,7 +22,12 @@ function fleAba(vfim) {
                     vaba.erp = /^\/(webpro|sistema)\//i.test(vu.pathname);
                 }
             } catch (e) {}
-            fleFrames(vfim);
+            if (vaba.origem === "") { fleFrames(vfim); return; }
+            chrome.permissions.contains({origins: [vaba.origem + "/*"]}, function (vtem) {
+                void chrome.runtime.lastError;
+                vaba.permissao = !!vtem;
+                fleFrames(vfim);
+            });
         });
     } catch (e) { vfim(); }
 }
@@ -36,6 +41,8 @@ function fleFrames(vfim) {
         }, function (vres) {
             void chrome.runtime.lastError;
             vaba.frames = (vres || []).map(function (r) { return r && r.result; }).filter(Boolean);
+            vaba.topo = null;
+            (vres || []).forEach(function (r) { if (r && r.frameId === 0 && r.result) { vaba.topo = r.result; } });
             vfim();
         });
     } catch (e) { vfim(); }
@@ -52,7 +59,7 @@ function frenderCartao() {
 
     var verp = vaba.erp || verpFrame;
     var vmanual = vaba.origem !== "" && vestado.sites.indexOf(vaba.origem) >= 0;
-    var vliberado = verp || vmanual;
+    var vliberado = !!(vaba.topo && vaba.topo.permitido);
 
     var vcartao = "cNavegador";
     if (vaba.origem !== "") {
@@ -67,7 +74,7 @@ function frenderCartao() {
     fid("nBloq").textContent = vbloq;
     fid("caixaBloq").hidden = !vestado.protege;
 
-    fid("siteManual").hidden = !(vmanual && !verp);
+    fid("siteManual").hidden = !(vmanual && vliberado && !verp);
     fid("siteNome").textContent = vaba.origem.replace(/^https?:\/\//, "");
 
     fid("passo1").classList.toggle("feito", vestado.ativo);
@@ -130,7 +137,14 @@ function frender(vall) {
     frenderCartao();
 }
 
-function fcarrega() { chrome.storage.local.get(null, frender); }
+function fcarrega() {
+    chrome.storage.local.get(null, function (vall) {
+        chrome.storage.session.get(null, function (vsessao) {
+            void chrome.runtime.lastError;
+            frender(Object.assign({}, vall || {}, vsessao || {}));
+        });
+    });
+}
 
 function falterna() { chrome.storage.local.set({ativo: !vestado.ativo}); }
 
@@ -138,12 +152,20 @@ fid("alternar").addEventListener("click", falterna);
 fid("ligar").addEventListener("click", falterna);
 
 fid("liberar").addEventListener("click", function () {
-    if (vaba.origem === "" || vestado.sites.indexOf(vaba.origem) >= 0) { return; }
-    chrome.storage.local.set({sites: vestado.sites.concat([vaba.origem])});
+    if (vaba.origem === "") { return; }
+    if (!vaba.permissao) {
+        chrome.permissions.request({origins: [vaba.origem + "/*"]}, function () { void chrome.runtime.lastError; });
+        return;
+    }
+    var vtab = vaba.id;
+    var vrecarrega = function () { chrome.runtime.sendMessage({gmRecarregar: vtab}, function () { void chrome.runtime.lastError; }); };
+    if (vestado.sites.indexOf(vaba.origem) >= 0) { vrecarrega(); return; }
+    chrome.storage.local.set({sites: vestado.sites.concat([vaba.origem])}, vrecarrega);
 });
 
 fid("remover").addEventListener("click", function () {
     chrome.storage.local.set({sites: vestado.sites.filter(function (s) { return s !== vaba.origem; })});
+    chrome.permissions.remove({origins: [vaba.origem + "/*"]}, function () { void chrome.runtime.lastError; });
 });
 
 fid("conferir").addEventListener("change", function (ev) { chrome.storage.local.set({conferir: ev.target.checked}); });
@@ -169,14 +191,21 @@ fid("desfazer").addEventListener("click", function () {
 fid("limparRegras").addEventListener("click", function () { chrome.storage.local.set({regras: []}); });
 
 fid("esquecer").addEventListener("click", function () {
+    chrome.storage.session.get(null, function (vsessao) {
+        var vnomes = Object.keys(vsessao || {}).filter(function (k) { return k.indexOf("n:") == 0; });
+        if (vnomes.length > 0) { chrome.storage.session.remove(vnomes); }
+    });
     chrome.storage.local.get(null, function (vall) {
         var vchaves = Object.keys(vall).filter(function (k) { return k.indexOf("n:") == 0 || k.indexOf("f:") == 0; });
         if (vchaves.length > 0) { chrome.storage.local.remove(vchaves); }
+        var vregras = (vall.regras || []).filter(function (vr) { return vr.tipo != "texto"; });
+        chrome.storage.local.set({termos: "", regras: vregras});
     });
+    fid("termos").value = "";
 });
 
 chrome.storage.onChanged.addListener(function (vmud, varea) {
-    if (varea != "local") { return; }
+    if (varea != "local" && varea != "session") { return; }
     setTimeout(function () { fleFrames(fcarrega); }, 400);
 });
 
