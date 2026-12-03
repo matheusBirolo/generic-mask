@@ -20,9 +20,10 @@ Como fica
 - GPS/latitude/longitude: -00.000001.  Fazenda/granja/sítio: Granja 1...
 - Valores (R$, salário, limite): pontinhos -- DESLIGADO de fábrica; ligue em
   ícone > Categorias de dados > Valores, se não precisar mostrar valores.
-- Produtos (coluna/campo Produto, Item, Mercadoria em qualquer tela, e itens,
-  grupos e paradas da Visão PCP): Produto 1 -- DESLIGADO de fábrica; ligue em
-  ícone > Categorias de dados > Produtos, se não precisar mostrar produtos.
+- Produtos (coluna/campo Produto, Item, Mercadoria, Material, Insumo, Ração,
+  Embalagem, Marca em qualquer tela, e itens, grupos e paradas da Visão PCP):
+  Produto 1 -- DESLIGADO de fábrica; ligue em ícone > Categorias de dados >
+  Produtos, se não precisar mostrar produtos.
 - Logo do cliente: quadro tracejado "LOGO DO CLIENTE" do mesmo tamanho.
 - Visão PCP: Integrado 1; com Produtos ligado, também 47 - Produto 1, Grupo 1,
   Parada 1.

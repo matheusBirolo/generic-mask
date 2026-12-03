@@ -456,37 +456,58 @@
         ["bancario",   ["CONTA CORRENTE", "CONTA BANCARIA", "CONTA POUPANCA", "DADOS BANCARIOS", "CHAVE PIX"]],
         ["nascimento", ["DATA DE NASCIMENTO", "DATA NASC", "DT NASC"]],
         ["documento",  ["CHAVE DE ACESSO", "CHAVE NFE", "CHAVE NF-E", "LINHA DIGITAVEL", "INSCRICAO ESTADUAL",
-                        "CADASTRO AMBIENTAL"]],
-        ["pessoa",     ["NOME DA MAE", "NOME DO PAI"]]
+                        "CADASTRO AMBIENTAL", "C P F", "C N P J", "TITULO DE ELEITOR", "TITULO ELEITOR",
+                        "CARTEIRA DE TRABALHO", "REGISTRO GERAL"]],
+        ["contato",    ["NR TELEFONE", "NRO TELEFONE", "NUMERO TELEFONE", "NUMERO DO TELEFONE", "NR CELULAR",
+                        "NRO CELULAR", "NUMERO CELULAR", "NUMERO DO CELULAR", "NR FONE", "NUMERO FONE", "NR WHATSAPP",
+                        "NUMERO WHATSAPP"]],
+        ["pessoa",     ["NOME DA MAE", "NOME DO PAI", "CRIADO POR", "ALTERADO POR", "INCLUIDO POR", "CADASTRADO POR",
+                        "APROVADO POR", "LIBERADO POR", "DIGITADO POR"]]
     ];
     var FORTES = [
-        ["credencial", ["SENHA", "PASSWORD", "TOKEN", "SECRET", "APIKEY"]],
-        ["bancario",   ["AGENCIA", "PIX", "C/C", "IBAN"]],
-        ["nascimento", ["NASCIMENTO", "NASC", "ANIVERSARIO"]],
-        ["documento",  ["CNPJ", "CPF", "CGC", "CNPJ/CPF", "CPF/CNPJ", "INSCRICAO", "INSC", "IE", "RG", "CNH", "PIS", "PASEP",
-                        "NIT", "CTPS", "RENAVAM", "CHASSI", "NIRF", "CCIR", "SIF", "CRMV", "CREA", "PASSAPORTE", "CEP",
+        ["credencial", ["SENHA", "PASSWORD", "TOKEN", "SECRET", "APIKEY", "PWD", "PASSWD"]],
+        ["bancario",   ["AGENCIA", "PIX", "C/C", "IBAN", "CONTA-CORRENTE", "C/CORRENTE", "AG/CONTA", "AG/CC"]],
+        ["nascimento", ["NASCIMENTO", "NASC", "ANIVERSARIO", "NASCTO"]],
+        ["documento",  ["CNPJ", "CPF", "CGC", "CNPJ/CPF", "CPF/CNPJ", "CNPJ-CPF", "CPF-CNPJ", "INSCRICAO", "INSC", "INSCR",
+                        "IE", "RG", "IDENTIDADE", "CNH", "PIS", "PASEP", "NIT", "NIS", "CTPS", "CEI", "CAEPF", "RENAVAM",
+                        "CHASSI", "RNTRC", "ANTT", "NIRF", "CCIR", "SIF", "CRMV", "CREA", "PASSAPORTE", "CEP",
                         "MATRICULA"]]
     ];
     var PALAVRAS = [
-        ["contato",     ["EMAIL", "E-MAIL", "TELEFONE", "FONE", "CELULAR", "WHATSAPP", "IP"]],
-        ["placa",       ["PLACA", "CARRETA", "REBOQUE"]],
+        ["contato",     ["EMAIL", "EMAILS", "E-MAIL", "TELEFONE", "TEL", "FONE", "FONES", "CELULAR", "CEL", "FAX",
+                         "TEL/CEL", "FONE/FAX", "FONE/CEL", "WHATSAPP", "WHATS", "IP"]],
+        ["placa",       ["PLACA", "PLACAS", "PLACA/UF", "PLACA-UF", "CARRETA", "REBOQUE", "SEMIRREBOQUE", "SEMI-REBOQUE"]],
         ["gps",         ["LATITUDE", "LONGITUDE", "COORDENADA", "GPS", "GEOLOCALIZACAO"]],
-        ["endereco",    ["ENDERECO", "LOGRADOURO", "BAIRRO", "COMPLEMENTO"]],
-        ["propriedade", ["PROPRIEDADE", "FAZENDA", "GRANJA", "SITIO", "CHACARA", "NUCLEO", "COMUNIDADE", "DISTRITO"]],
-        ["local",       ["MUNICIPIO", "CIDADE", "LOCALIDADE", "MUNIC", "NATURALIDADE"]],
-        ["valor",       ["VALOR", "VLR", "PRECO", "SALARIO", "SALDO", "LIMITE", "FATURAMENTO", "CUSTO", "RECEITA",
-                         "REMUNERACAO"]],
-        ["empresa",     ["CLIENTE", "CLIENTES", "FORNECEDOR", "FORNECEDORES", "RAZAO", "FANTASIA", "TRANSPORTADOR",
-                         "TRANSPORTADORA", "EMPRESA", "DESTINATARIO", "REMETENTE", "EMITENTE", "CREDOR", "DEVEDOR",
-                         "SACADO", "FAVORECIDO", "CLI/FOR", "CLI", "FORN", "TRANSP", "FILIAL", "UNIDADE", "COOPERATIVA",
-                         "ASSOCIACAO", "INTEGRADORA", "TOMADOR", "EXPEDIDOR", "RECEBEDOR", "PAGADOR", "CEDENTE",
-                         "ESTABELECIMENTO"]],
-        ["pessoa",      ["INTEGRADO", "INTEGRADOS", "PRODUTOR", "PRODUTORES", "MOTORISTA", "VENDEDOR", "REPRESENTANTE",
-                         "RESPONSAVEL", "CONTATO", "AVICULTOR", "SUINOCULTOR", "PECUARISTA", "PROPRIETARIO", "COMPRADOR",
-                         "PARCEIRO", "NOME", "FUNCIONARIO", "COLABORADOR", "USUARIO", "INTEG", "MAE", "PAI", "CONJUGE",
-                         "SOCIO", "TITULAR", "BENEFICIARIO", "DEPENDENTE", "EXTENSIONISTA", "VETERINARIO", "OPERADOR",
-                         "LOGIN", "SOLICITANTE", "ASSOCIADO", "COOPERADO", "ARRENDATARIO", "AGRICULTOR", "CORRENTISTA"]],
-        ["produto",     ["PRODUTO", "PRODUTOS", "ITEM", "ITENS", "MERCADORIA", "MERCADORIAS"]]
+        ["endereco",    ["ENDERECO", "END", "LOGRADOURO", "LOGR", "RUA", "AVENIDA", "RODOVIA", "ESTRADA", "BAIRRO",
+                         "COMPLEMENTO", "COMPL", "RESIDENCIA", "DOMICILIO"]],
+        ["propriedade", ["PROPRIEDADE", "PROPRIED", "FAZENDA", "FAZ", "GRANJA", "GRJ", "SITIO", "CHACARA", "ESTANCIA",
+                         "GLEBA", "AVIARIO", "NUCLEO", "COMUNIDADE", "DISTRITO"]],
+        ["local",       ["MUNICIPIO", "CIDADE", "LOCALIDADE", "MUNIC", "MUN", "CID", "MUNIC/UF", "MUN/UF", "CID/UF",
+                         "NATURALIDADE", "PROCEDENCIA"]],
+        ["valor",       ["VALOR", "VALORES", "VLR", "VL", "PRECO", "PRECOS", "SALARIO", "SALDO", "LIMITE", "FATURAMENTO",
+                         "CUSTO", "CUSTOS", "RECEITA", "DESPESA", "DESPESAS", "REMUNERACAO", "COMISSAO", "FRETE"]],
+        ["empresa",     ["CLIENTE", "CLIENTES", "FORNECEDOR", "FORNECEDORES", "RAZAO", "RAZ", "FANTASIA", "FANT",
+                         "TRANSPORTADOR", "TRANSPORTADORA", "EMPRESA", "EMP", "EMP/UNI", "DESTINATARIO", "REMETENTE",
+                         "EMITENTE", "EMISSOR", "CREDOR", "DEVEDOR", "SACADO", "FAVORECIDO", "CLI/FOR", "CLI/FORN",
+                         "CLIFOR", "CLI", "FORN", "TRANSP", "FILIAL", "FIL", "UNIDADE", "COOPERATIVA", "ASSOCIACAO",
+                         "INTEGRADORA", "TOMADOR", "EXPEDIDOR", "RECEBEDOR", "PAGADOR", "CEDENTE", "ESTABELECIMENTO",
+                         "CONTRATANTE", "CONTRATADO", "CONTRATADA", "PRESTADOR", "DISTRIBUIDOR", "REVENDA", "REVENDEDOR",
+                         "ATACADISTA", "FRIGORIFICO", "ABATEDOURO", "LATICINIO", "FABRICANTE", "CONSIGNATARIO",
+                         "EMBARCADOR", "SEGURADORA", "CORRETORA"]],
+        ["pessoa",      ["INTEGRADO", "INTEGRADOS", "INTEGRADA", "INTEG", "PRODUTOR", "PRODUTORES", "MOTORISTA",
+                         "CONDUTOR", "VENDEDOR", "VEND", "REPRESENTANTE", "REPR", "RESPONSAVEL", "RESP", "CONTATO",
+                         "AVICULTOR", "SUINOCULTOR", "PECUARISTA", "PISCICULTOR", "CAFEICULTOR", "FRUTICULTOR",
+                         "HORTICULTOR", "APICULTOR", "AGRICULTOR", "CRIADOR", "MEEIRO", "PROPRIETARIO", "PROPRIET",
+                         "ARRENDATARIO", "ARRENDADOR", "COMPRADOR", "PARCEIRO", "NOME", "FUNCIONARIO", "COLABORADOR",
+                         "COLAB", "EMPREGADO", "TRABALHADOR", "USUARIO", "USU", "USR", "LOGIN", "OPERADOR", "DIGITADOR",
+                         "AUTOR", "APROVADOR", "SOLICITANTE", "ATENDENTE", "SUPERVISOR", "GERENTE", "COORDENADOR",
+                         "ENCARREGADO", "CONSULTOR", "PROMOTOR", "TECNICO", "EXTENSIONISTA", "VETERINARIO", "AGRONOMO",
+                         "ZOOTECNISTA", "MAE", "PAI", "CONJUGE", "ESPOSA", "ESPOSO", "SOCIO", "TITULAR", "BENEFICIARIO",
+                         "DEPENDENTE", "SEGURADO", "AVALISTA", "FIADOR", "PROCURADOR", "TESTEMUNHA", "ASSOCIADO",
+                         "ASSOCIADA", "COOPERADO", "COOPERADA", "CORRENTISTA"]],
+        ["produto",     ["PRODUTO", "PRODUTOS", "SUBPRODUTO", "ITEM", "ITENS", "MERCADORIA", "MERCADORIAS", "MERC",
+                         "MATERIA", "INSUMO", "SKU", "RACAO", "RACOES", "MEDICAMENTO", "VACINA", "EMBALAGEM",
+                         "EMBALAGENS", "PECA", "PECAS", "MARCA", "MARCAS"]]
     ];
     var NAO_CAB = ["PARADA", "MENU", "PROGRAMA", "ARQUIVO", "TABELA", "CAMPO", "COD", "COD.",
                    "CODIGO", "QTD", "QUANT", "QUANTIDADE", "DATA", "TIPO", "PESO", "STATUS", "SITUACAO",
@@ -498,23 +519,29 @@
         nascimento:  ["nasc", "nascimento", "dtnasc", "datanasc"],
         documento:   ["cnpj", "cpf", "cgc", "rg", "ie", "inscest", "insc", "cnh", "pis", "nit", "ctps", "renavam",
                       "chassi", "nirf", "ccir", "cep", "sif"],
-        contato:     ["email", "fone", "telefone", "celular", "whats", "whatsapp"],
+        contato:     ["email", "fone", "telefone", "tel", "fax", "celular", "whats", "whatsapp"],
         placa:       ["placa"],
         gps:         ["lat", "latitude", "lng", "lon", "longitude", "coord", "gps"],
-        endereco:    ["ender", "endereco", "logradouro", "bairro", "compl", "complemento"],
+        endereco:    ["ender", "endereco", "logradouro", "rua", "bairro", "compl", "complemento"],
         propriedade: ["propriedade", "fazenda", "granja", "sitio", "nucleo"],
         local:       ["munic", "municipio", "cidade"],
         valor:       ["valor", "vlr", "preco", "salario", "saldo", "limite"],
-        produto:     ["produto", "mercadoria"],
-        empresa:     ["cli", "clifor", "cliente", "razsoc", "razao", "fantasi", "fantasia", "fornec", "fornecedor",
-                      "forn", "transp", "transportador", "empresa", "unidade", "filial", "estab"],
-        pessoa:      ["integ", "integrado", "produtor", "motorista", "nome", "vend", "vendedor", "repres", "representante",
-                      "usuario", "login", "operador", "func", "funcionario", "responsavel", "socio", "titular"]
+        produto:     ["produto", "mercadoria", "material", "insumo", "sku", "vitem"],
+        empresa:     ["cli", "clifor", "cliente", "razsoc", "razao", "razaosocial", "fantasi", "fantasia", "nomefantasia",
+                      "fornec", "fornecedor", "forn", "transp", "transportador", "transportadora", "empresa", "unidade",
+                      "filial", "estab", "distribuidor"],
+        pessoa:      ["integ", "integrado", "produtor", "motorista", "motora", "condutor", "nome", "vend", "vendedor",
+                      "repres", "representante", "usuario", "login", "operador", "func", "funcionario", "colab",
+                      "colaborador", "responsavel", "tecnico", "comprador", "proprietario", "avicultor", "socio", "titular"]
     };
     var NAO_ID = ["cod", "codigo", "btn", "lbl", "label", "titulo", "tit", "cab", "chk", "check", "filtro", "pesq", "busca"];
 
     /* Rotulo do ficticio quando o dado foi achado pelo id do campo */
     var ROTULO_ID = {integ: "Integrado", integrado: "Integrado", produtor: "Produtor", motorista: "Motorista",
+                     motora: "Motorista", condutor: "Condutor", colab: "Colaborador", colaborador: "Colaborador",
+                     tecnico: "T\u00e9cnico", comprador: "Comprador", proprietario: "Propriet\u00e1rio", avicultor: "Avicultor",
+                     razaosocial: "Empresa", nomefantasia: "Empresa", transportadora: "Transportadora",
+                     distribuidor: "Distribuidor", rua: "Endere\u00e7o",
                      vend: "Vendedor", vendedor: "Vendedor", repres: "Representante", representante: "Representante",
                      cli: "Cliente", cliente: "Cliente", clifor: "Cliente", razsoc: "Empresa", razao: "Empresa",
                      fornec: "Fornecedor", fornecedor: "Fornecedor", forn: "Fornecedor", transp: "Transportador",
@@ -571,7 +598,8 @@
         if (vforte) { return vforte; }
 
         for (var i = 0; i < vtokens.length; i++) { if (NAO_CAB.indexOf(vtokens[i]) >= 0) { return null; } }
-        return fcasaLista(vtokens, PALAVRAS);
+        var vsemNome = vtokens.filter(function (vt) { return vt != "NOME"; });
+        return fcasaLista(vsemNome, PALAVRAS) || fcasaLista(vtokens, PALAVRAS);
     }
 
     function fehPalavra(vtexto) {
