@@ -2,6 +2,11 @@
 
 Download da versão mais recente: [GenericMask.zip](https://github.com/matheusBirolo/generic-mask/releases/latest/download/GenericMask.zip)
 
+## [1.6.1](https://github.com/matheusBirolo/generic-mask/releases/tag/v1.6.1): Chave do painel menor e guia rápido
+
+- Chave de ativar/desativar no topo do painel ficou menor.
+- Guia rápido em PDF (2 páginas, com prints) anexado à versão.
+
 ## [1.6.0](https://github.com/matheusBirolo/generic-mask/releases/tag/v1.6.0): Ocultar tela, bloqueio de PDF/downloads e alertas mascarados
 
 - `Alt+Shift+O` (ou ícone > Ocultar tela, ou botão direito) borra a tela do ERP na hora, com o aviso "Tela pausada". Funciona com a proteção ativa ou não.
