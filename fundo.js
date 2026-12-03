@@ -1,5 +1,5 @@
 /* Generic Mask - estado inicial, selo ON no icone, atalho Alt+Shift+M e menu do botao direito */
-var CATS_PADRAO = {pessoa: true, empresa: true, local: true, documento: true, contato: true, placa: true, produto: true, logo: true,
+var CATS_PADRAO = {pessoa: true, empresa: true, local: true, documento: true, contato: true, placa: true, produto: false, logo: true,
                    bancario: true, credencial: true, nascimento: true, valor: false};
 var PADRAO = {ativo: false, cat: CATS_PADRAO, regras: [], termos: "", sites: [], protege: true, conferir: false};
 
@@ -32,7 +32,17 @@ function fnomesParaSessao(vall) {
     });
 }
 
-chrome.storage.local.get(null, fnomesParaSessao);
+function fdesligaProdutoUmaVez(vall) {
+    if (vall.migradoProduto) { return; }
+    var vcat = Object.assign({}, CATS_PADRAO, vall.cat || {});
+    vcat.produto = false;
+    chrome.storage.local.set({cat: vcat, migradoProduto: true});
+}
+
+chrome.storage.local.get(null, function (vall) {
+    fnomesParaSessao(vall);
+    fdesligaProdutoUmaVez(vall);
+});
 
 var vregRodando = false;
 var vregDeNovo  = false;
@@ -155,7 +165,7 @@ function fbloqueioRede() {
 function fbadge(vativo) {
     chrome.action.setBadgeText({text: vativo ? "ON" : ""});
     chrome.action.setBadgeBackgroundColor({color: "#ff4500"});
-    chrome.action.setTitle({title: "Generic Mask: " + (vativo ? "LIGADO" : "desligado") + " (Alt+Shift+M)"});
+    chrome.action.setTitle({title: "Generic Mask: prote\u00e7\u00e3o " + (vativo ? "ativa" : "desativada") + " (Alt+Shift+M)"});
 }
 
 function falterna() {
@@ -165,7 +175,7 @@ function falterna() {
 function fsincronizaMenus() {
     chrome.storage.local.get(["ativo", "conferir", "protege"], function (vr) {
         var vfim = function () { void chrome.runtime.lastError; };
-        chrome.contextMenus.update("alternar", {title: (vr.ativo ? "Desligar a m\u00e1scara" : "Ligar a m\u00e1scara") + "  (Alt+Shift+M)"}, vfim);
+        chrome.contextMenus.update("alternar", {title: (vr.ativo ? "Desativar prote\u00e7\u00e3o" : "Ativar prote\u00e7\u00e3o") + "  (Alt+Shift+M)"}, vfim);
         chrome.contextMenus.update("conferir", {checked: !!vr.conferir}, vfim);
         chrome.contextMenus.update("protege", {checked: vr.protege !== false}, vfim);
     });
@@ -178,10 +188,10 @@ function fcriaMenus() {
         chrome.contextMenus.create({id: "mascarar", parentId: "raiz", title: "Mascarar isto (campo, coluna inteira ou imagem)", contexts: vtodos});
         chrome.contextMenus.create({id: "naoMascarar", parentId: "raiz", title: "N\u00e3o mascarar isto (mostrar o real)", contexts: vtodos});
         chrome.contextMenus.create({id: "sep1", parentId: "raiz", type: "separator", contexts: vtodos});
-        chrome.contextMenus.create({id: "conferir", parentId: "raiz", type: "checkbox", title: "Destacar o que foi trocado", contexts: vtodos});
-        chrome.contextMenus.create({id: "protege", parentId: "raiz", type: "checkbox", title: "Bloquear grava\u00e7\u00e3o", contexts: vtodos});
+        chrome.contextMenus.create({id: "conferir", parentId: "raiz", type: "checkbox", title: "Destacar dados mascarados", contexts: vtodos});
+        chrome.contextMenus.create({id: "protege", parentId: "raiz", type: "checkbox", title: "Bloquear altera\u00e7\u00f5es no ERP", contexts: vtodos});
         chrome.contextMenus.create({id: "sep2", parentId: "raiz", type: "separator", contexts: vtodos});
-        chrome.contextMenus.create({id: "alternar", parentId: "raiz", title: "Ligar/desligar a m\u00e1scara", contexts: vtodos});
+        chrome.contextMenus.create({id: "alternar", parentId: "raiz", title: "Ativar/desativar prote\u00e7\u00e3o", contexts: vtodos});
         fsincronizaMenus();
     });
 }

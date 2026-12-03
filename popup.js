@@ -1,5 +1,5 @@
 /* Generic Mask - painel do icone */
-var CATS_PADRAO = {pessoa: true, empresa: true, local: true, documento: true, contato: true, placa: true, produto: true, logo: true,
+var CATS_PADRAO = {pessoa: true, empresa: true, local: true, documento: true, contato: true, placa: true, produto: false, logo: true,
                    bancario: true, credencial: true, nascimento: true, valor: false};
 var vestado = {ativo: false, cat: CATS_PADRAO, regras: [], termos: "", sites: [], protege: true, conferir: false};
 var vtimerTermos = null;
@@ -76,8 +76,6 @@ function frenderCartao() {
 
     fid("siteManual").hidden = !(vmanual && vliberado && !verp);
     fid("siteNome").textContent = vaba.origem.replace(/^https?:\/\//, "");
-
-    fid("passo1").classList.toggle("feito", vestado.ativo);
 }
 
 function frender(vall) {
@@ -211,3 +209,4 @@ chrome.storage.onChanged.addListener(function (vmud, varea) {
 
 fleAba(fcarrega);
 setInterval(function () { fleFrames(frenderCartao); }, 1500);
+fid("versao").textContent = "v" + chrome.runtime.getManifest().version;

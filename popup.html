@@ -1,14 +1,17 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-br">
 <head>
 <meta charset="utf-8">
 <style>
+    * {
+        box-sizing: border-box;
+    }
     body {
-        width: 330px;
+        width: 340px;
         margin: 0;
         font: 12px "Segoe UI", Roboto, Arial, sans-serif;
         color: #1f2937;
-        background: #f5faff;
+        background: #f3f6fa;
     }
     [hidden] {
         display: none !important;
@@ -17,40 +20,40 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 10px 12px;
-        background: linear-gradient(180deg, #82b5dc 0%, #5f9ace 100%);
+        padding: 12px 14px;
+        background: #2b4184;
         color: #ffffff;
-        border-bottom: 2px solid #2e6e9e;
     }
     .marca {
         display: flex;
         align-items: center;
-        gap: 9px;
+        gap: 10px;
     }
     .marca img {
-        width: 30px;
-        height: 30px;
-        border-radius: 7px;
-        box-shadow: 0 1px 3px rgba(43, 65, 132, 0.45);
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
     }
     .cab h1 {
         margin: 0;
-        font-size: 15px;
-        font-weight: 700;
+        font-size: 14px;
+        font-weight: 600;
         letter-spacing: 0.2px;
     }
     .cab small {
         display: block;
-        font-size: 10px;
-        opacity: 0.9;
+        margin-top: 1px;
+        font-size: 11px;
+        color: #c7d5ee;
     }
     .chave {
         position: relative;
-        width: 58px;
-        height: 28px;
+        flex: none;
+        width: 44px;
+        height: 24px;
         border: 0;
-        border-radius: 14px;
-        background: rgba(255, 255, 255, 0.35);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.25);
         cursor: pointer;
         transition: background 0.15s;
     }
@@ -59,68 +62,88 @@
         position: absolute;
         top: 3px;
         left: 3px;
-        width: 22px;
-        height: 22px;
+        width: 18px;
+        height: 18px;
         border-radius: 50%;
         background: #ffffff;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
         transition: left 0.15s;
     }
     .chave.ligado {
-        background: #2b4184;
+        background: #2e9e5b;
     }
     .chave.ligado::after {
-        left: 33px;
+        left: 23px;
     }
     .cartao {
-        margin: 10px;
-        padding: 10px 12px;
-        border-radius: 6px;
-        border: 1px solid #b4d5ee;
+        margin: 12px;
+        padding: 12px 14px;
         background: #ffffff;
+        border: 1px solid #dbe3ee;
+        border-left: 4px solid #9aa7b8;
+        border-radius: 6px;
     }
     .cartao.ok {
-        border-color: #79b7e7;
-        background: #deedf8;
+        border-left-color: #2e9e5b;
     }
     .cartao.alerta {
-        border-color: #f0a35e;
-        background: #fff4e5;
+        border-left-color: #d9861c;
     }
-    .cartao b {
-        display: block;
+    .estado {
+        display: flex;
+        align-items: center;
+        gap: 8px;
         font-size: 13px;
+        font-weight: 600;
     }
-    .cartao b {
-        color: #2b4184;
+    .ponto {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #9aa7b8;
     }
-    .cartao.alerta b {
-        color: #9a4b00;
+    #cLigada .ponto {
+        background: #2e9e5b;
+        box-shadow: 0 0 0 3px rgba(46, 158, 91, 0.18);
+    }
+    #cFora .ponto {
+        background: #d9861c;
     }
     .cartao p {
-        margin: 4px 0 0 0;
-        color: #374151;
+        margin: 6px 0 0 0;
+        color: #4b5563;
         line-height: 1.4;
+    }
+    .cartao p.nota {
+        margin-top: 8px;
+        padding: 6px 8px;
+        border-radius: 4px;
+        background: #fdf6ec;
+        font-size: 11px;
+        color: #6b4e16;
     }
     .numeros {
         display: flex;
         gap: 8px;
-        margin-top: 8px;
+        margin-top: 10px;
     }
     .numeros div {
         flex: 1;
-        padding: 4px 6px;
+        padding: 7px 10px;
         border-radius: 4px;
-        background: rgba(255, 255, 255, 0.8);
-        color: #374151;
-        line-height: 1.2;
+        background: #f3f6fa;
     }
     .numeros em {
         display: block;
         font-style: normal;
         font-size: 18px;
-        font-weight: 700;
-        color: #2e6e9e;
+        font-weight: 600;
+        line-height: 1.15;
+        color: #2b4184;
+    }
+    .numeros span {
+        font-size: 11px;
+        color: #6b7280;
     }
     .numeros .bloq em {
         color: #b42318;
@@ -128,179 +151,148 @@
     .principal {
         width: 100%;
         height: 30px;
-        margin-top: 8px;
+        margin-top: 10px;
         border: 0;
         border-radius: 4px;
-        background: #5f9ace;
+        background: #2b4184;
         color: #ffffff;
-        font: 600 13px "Segoe UI", Roboto, Arial, sans-serif;
+        font: 600 12px "Segoe UI", Roboto, Arial, sans-serif;
         cursor: pointer;
     }
     .principal:hover {
-        background: #2e6e9e;
+        background: #1f3168;
     }
     .sub {
         display: block;
-        margin-top: 4px;
-        color: #6b7280;
+        margin-top: 8px;
         font-size: 11px;
+        color: #6b7280;
     }
     .sub a {
         color: #2e6e9e;
         cursor: pointer;
         text-decoration: underline;
     }
-    .secao {
-        margin: 0 10px 10px 10px;
-        padding: 8px 12px;
+    .bloco {
+        margin: 0 12px 8px 12px;
         background: #ffffff;
-        border: 1px solid #b4d5ee;
+        border: 1px solid #dbe3ee;
         border-radius: 6px;
     }
-    .rotulo {
-        display: block;
-        margin-bottom: 6px;
+    .titulo,
+    summary {
+        padding: 9px 14px;
         font-size: 10px;
-        font-weight: 700;
-        color: #2b4184;
+        font-weight: 600;
+        letter-spacing: 0.6px;
         text-transform: uppercase;
-        letter-spacing: 0.4px;
+        color: #6b7280;
     }
-    ol {
-        margin: 0;
-        padding: 0;
+    .titulo {
+        display: block;
+    }
+    summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
         list-style: none;
-        counter-reset: passo;
-    }
-    ol li {
-        position: relative;
-        padding: 4px 0 4px 26px;
-        line-height: 1.35;
-        counter-increment: passo;
-    }
-    ol li::before {
-        content: counter(passo);
-        position: absolute;
-        left: 0;
-        top: 3px;
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        background: #deedf8;
-        color: #2e6e9e;
-        font-size: 11px;
-        font-weight: 700;
-        line-height: 18px;
-        text-align: center;
-    }
-    ol li.feito::before {
-        content: "\2713";
-        background: #5f9ace;
-        color: #ffffff;
-    }
-    ol li label {
-        display: flex;
-        align-items: center;
-        gap: 6px;
         cursor: pointer;
-        font-weight: 600;
     }
-    .opcao label {
+    summary::-webkit-details-marker {
+        display: none;
+    }
+    summary::after {
+        content: "";
+        width: 5px;
+        height: 5px;
+        margin-right: 2px;
+        border-right: 2px solid #9aa7b8;
+        border-bottom: 2px solid #9aa7b8;
+        transform: rotate(-45deg);
+        transition: transform 0.15s;
+    }
+    details[open] summary::after {
+        transform: rotate(45deg);
+    }
+    details[open] summary {
+        border-bottom: 1px solid #edf1f6;
+    }
+    .opcao {
         display: flex;
-        align-items: center;
-        gap: 6px;
-        font-weight: 600;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 8px 14px;
+        border-top: 1px solid #edf1f6;
         cursor: pointer;
+    }
+    .opcao input {
+        margin: 2px 0 0 0;
+    }
+    .opcao b {
+        display: block;
+        font-weight: 600;
     }
     .opcao small {
         display: block;
-        margin: 2px 0 0 19px;
+        margin-top: 1px;
         color: #6b7280;
-        line-height: 1.35;
-    }
-    input[type="checkbox"] {
-        margin: 0;
-        accent-color: #5f9ace;
-    }
-    kbd {
-        padding: 0 4px;
-        border: 1px solid #c7d6e4;
-        border-radius: 3px;
-        background: #f5faff;
-        font: 11px Consolas, monospace;
-        white-space: nowrap;
-    }
-    details {
-        margin: 0 10px 6px 10px;
-        background: #ffffff;
-        border: 1px solid #b4d5ee;
-        border-radius: 6px;
-    }
-    summary {
-        padding: 7px 12px;
-        font-size: 10px;
-        font-weight: 700;
-        color: #2b4184;
-        text-transform: uppercase;
-        letter-spacing: 0.4px;
-        cursor: pointer;
     }
     .corpo {
-        padding: 0 12px 8px 12px;
+        padding: 10px 14px 12px 14px;
     }
     .explica {
         margin: 0 0 6px 0;
         color: #6b7280;
-        line-height: 1.35;
     }
     .cats {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 4px 10px;
+        gap: 5px 10px;
     }
     .cats label {
         display: flex;
         align-items: center;
-        gap: 5px;
+        gap: 6px;
         cursor: pointer;
+    }
+    input[type="checkbox"] {
+        accent-color: #2b4184;
     }
     textarea {
         width: 100%;
         height: 54px;
-        box-sizing: border-box;
-        border: 1px solid #82b5dc;
-        border-radius: 3px;
+        border: 1px solid #c9d4e3;
+        border-radius: 4px;
         font: 11px Consolas, monospace;
         resize: vertical;
     }
     ul {
-        list-style: none;
+        max-height: 110px;
         margin: 0;
         padding: 0;
-        max-height: 110px;
         overflow: auto;
+        list-style: none;
     }
     ul li {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 6px;
-        padding: 3px 0;
-        border-bottom: 1px dashed #d8e7f3;
+        padding: 4px 0;
+        border-bottom: 1px solid #edf1f6;
     }
     ul li .exc {
         color: #b42318;
-        font-weight: 600;
     }
     ul li button {
         border: 0;
         background: none;
-        color: #6b7280;
-        font-size: 14px;
+        color: #9aa7b8;
+        font-size: 13px;
         cursor: pointer;
     }
     ul li button:hover {
-        color: #ff4500;
+        color: #b42318;
     }
     .vazio {
         color: #6b7280;
@@ -308,33 +300,41 @@
     .linha {
         display: flex;
         gap: 6px;
-        margin-top: 6px;
+        margin-top: 8px;
     }
     button.acao {
         flex: 1;
-        height: 24px;
+        height: 26px;
         padding: 0 8px;
-        border: 1px solid #79b7e7;
-        border-radius: 3px;
-        background: #deedf8;
-        color: #2e6e9e;
+        border: 1px solid #c9d4e3;
+        border-radius: 4px;
+        background: #ffffff;
+        color: #2b4184;
         font: 600 11px "Segoe UI", Roboto, Arial, sans-serif;
         cursor: pointer;
     }
     button.acao:hover {
-        background: #ffffff;
-        border-color: #f39471;
-        color: #ff4500;
+        border-color: #2b4184;
+        background: #f3f6fa;
     }
     button.acao:disabled {
-        opacity: 0.5;
+        opacity: 0.45;
         cursor: default;
     }
     .rodape {
-        margin: 4px 10px 10px 10px;
-        color: #6b7280;
+        display: flex;
+        justify-content: space-between;
+        margin: 2px 12px 10px 12px;
         font-size: 11px;
-        line-height: 1.5;
+        color: #8a94a3;
+    }
+    kbd {
+        padding: 0 4px;
+        border: 1px solid #d3dbe6;
+        border-radius: 3px;
+        background: #ffffff;
+        font: 10px Consolas, monospace;
+        color: #4b5563;
     }
 </style>
 </head>
@@ -342,74 +342,61 @@
     <div class="cab">
         <div class="marca">
             <img src="icones/gm-48.png" alt="">
-            <div><h1>Generic Mask</h1><small>Dados de cliente fict&iacute;cios para v&iacute;deo</small></div>
+            <div><h1>Generic Mask</h1><small>Prote&ccedil;&atilde;o de dados em tela</small></div>
         </div>
-        <button id="alternar" class="chave" type="button" title="Ligar/desligar (Alt+Shift+M)"></button>
+        <button id="alternar" class="chave" type="button" title="Ativar/desativar a prote&ccedil;&atilde;o (Alt+Shift+M)"></button>
     </div>
 
     <div id="cartao" class="cartao">
         <div id="cDesligada" hidden>
-            <b>&#9675; Desligado</b>
-            <p>A tela mostra os dados reais dos clientes.</p>
-            <button id="ligar" class="principal" type="button">Ligar a m&aacute;scara</button>
-            <span class="sub">ou <kbd>Alt+Shift+M</kbd> em qualquer tela</span>
+            <div class="estado"><span class="ponto"></span>Prote&ccedil;&atilde;o desativada</div>
+            <p>Os dados reais dos clientes est&atilde;o vis&iacute;veis.</p>
+            <button id="ligar" class="principal" type="button">Ativar prote&ccedil;&atilde;o</button>
         </div>
         <div id="cLigada" hidden>
-            <b>&#9679; Ligado: pode gravar</b>
-            <p>Os dados de cliente aparecem como Cliente 1, Placa AAA0001, CPF 000.000.000-01, e a logo vira um quadro. Os dados reais n&atilde;o mudam.</p>
+            <div class="estado"><span class="ponto"></span>Prote&ccedil;&atilde;o ativa</div>
+            <p>Dados de clientes mascarados. Pronto para apresentar, compartilhar a tela ou gravar.</p>
             <div class="numeros">
-                <div><em id="nTrocas">0</em>dados trocados nesta tela</div>
-                <div id="caixaBloq" class="bloq"><em id="nBloq">0</em>grava&ccedil;&otilde;es barradas</div>
+                <div><em id="nTrocas">0</em><span>dados mascarados</span></div>
+                <div id="caixaBloq" class="bloq"><em id="nBloq">0</em><span>altera&ccedil;&otilde;es bloqueadas</span></div>
             </div>
         </div>
         <div id="cFora" hidden>
-            <b>&#9888; P&aacute;gina n&atilde;o liberada</b>
-            <p>A m&aacute;scara s&oacute; age nas telas do ERP (/webpro/, /sistema/), nos sites da Agrosys e nos sites liberados. Se este endere&ccedil;o for o ERP (menu, cabe&ccedil;alho), libere: o Chrome pede a permiss&atilde;o e a p&aacute;gina recarrega.</p>
+            <div class="estado"><span class="ponto"></span>P&aacute;gina n&atilde;o liberada</div>
+            <p>Se esta p&aacute;gina faz parte do ERP (menu, cabe&ccedil;alho), libere o endere&ccedil;o.</p>
+            <p class="nota">O Chrome vai pedir permiss&atilde;o para &quot;ler e alterar seus dados&quot; neste endere&ccedil;o. &Eacute; o aviso padr&atilde;o dele: a extens&atilde;o s&oacute; troca o que aparece na tela e n&atilde;o altera nada no ERP.</p>
             <button id="liberar" class="principal" type="button">Liberar este site</button>
         </div>
         <div id="cNavegador" hidden>
-            <b>P&aacute;gina do navegador</b>
-            <p>Abra uma tela do ERP para usar a m&aacute;scara.</p>
+            <div class="estado"><span class="ponto"></span>Nenhuma tela do ERP</div>
+            <p>Abra uma tela do ERP para usar a prote&ccedil;&atilde;o.</p>
         </div>
         <span id="siteManual" class="sub" hidden><span id="siteNome"></span> liberado por voc&ecirc; &middot; <a id="remover">remover</a></span>
     </div>
 
-    <div class="secao">
-        <span class="rotulo">Para gravar o v&iacute;deo</span>
-        <ol>
-            <li id="passo1">Ligue a m&aacute;scara</li>
-            <li>Abra as telas que vai mostrar no v&iacute;deo</li>
-            <li><label><input type="checkbox" id="conferir"> Destacar o que foi trocado</label>
-                <span class="sub">Contorno verde em cada dado trocado. Passe pelas telas e veja se sobrou algum real.</span></li>
-            <li>Sobrou dado real? <b>Bot&atilde;o direito nele &gt; Generic Mask &gt; Mascarar isto</b>.
-                Vale para a coluna inteira e para todas as telas.</li>
-            <li>Desmarque o destaque e grave</li>
-        </ol>
+    <div class="bloco">
+        <span class="titulo">Op&ccedil;&otilde;es</span>
+        <label class="opcao"><input type="checkbox" id="conferir"><span><b>Destacar dados mascarados</b><small>Contorno verde para conferir a tela</small></span></label>
+        <label class="opcao" title="Com a prote&ccedil;&atilde;o ativa, nada &eacute; enviado ao servidor do ERP (salvar, excluir, formul&aacute;rio, login)."><input type="checkbox" id="protege"><span><b>Bloquear altera&ccedil;&otilde;es no ERP</b><small>Nada &eacute; salvo enquanto a prote&ccedil;&atilde;o estiver ativa</small></span></label>
     </div>
 
-    <div class="secao opcao">
-        <label><input type="checkbox" id="protege"> Bloquear grava&ccedil;&atilde;o</label>
-        <small>Com a m&aacute;scara ligada, nada &eacute; enviado ao servidor do ERP: Gravar, Incluir, Excluir e qualquer envio de formul&aacute;rio (POST), inclusive login e filtro por formul&aacute;rio. Assim nenhum dado fict&iacute;cio vai para o banco. Desmarque s&oacute; para filmar uma tela que precise enviar.</small>
-    </div>
-
-    <details>
-        <summary>Corre&ccedil;&otilde;es feitas por voc&ecirc; (<span id="qtdRegras">0</span>)</summary>
+    <details class="bloco">
+        <summary><span>Ajustes manuais (<span id="qtdRegras">0</span>)</span></summary>
         <div class="corpo">
-            <p class="explica">Campos e colunas que voc&ecirc; mandou mascarar ou mostrar real.</p>
             <ul id="regras"></ul>
             <div class="linha">
-                <button id="desfazer" class="acao" type="button">Desfazer a &uacute;ltima</button>
-                <button id="limparRegras" class="acao" type="button">Apagar todas</button>
+                <button id="desfazer" class="acao" type="button">Desfazer o &uacute;ltimo</button>
+                <button id="limparRegras" class="acao" type="button">Remover todos</button>
             </div>
         </div>
     </details>
 
-    <details>
-        <summary>Tipos de dado mascarados</summary>
+    <details class="bloco">
+        <summary>Categorias de dados</summary>
         <div class="corpo">
             <div class="cats">
                 <label title="Integrado, produtor, motorista, funcion&aacute;rio, s&oacute;cio, m&atilde;e/pai..."><input type="checkbox" data-cat="pessoa"> Pessoas</label>
-                <label title="Cliente, fornecedor, transportador, cooperativa, filial/unidade..."><input type="checkbox" data-cat="empresa"> Empresas/clientes</label>
+                <label title="Cliente, fornecedor, transportador, cooperativa, filial/unidade..."><input type="checkbox" data-cat="empresa"> Empresas</label>
                 <label title="Cidade, endere&ccedil;o, bairro, fazenda/granja/s&iacute;tio, coordenada GPS"><input type="checkbox" data-cat="local"> Locais e GPS</label>
                 <label title="CPF, CNPJ, RG, IE, CNH, PIS, CEP, RENAVAM, chassi, NIRF, CCIR, SIF, chave NF-e, boleto"><input type="checkbox" data-cat="documento"> Documentos</label>
                 <label title="E-mail, telefone, celular, IP"><input type="checkbox" data-cat="contato"> Contatos e IP</label>
@@ -417,30 +404,28 @@
                 <label title="Ag&ecirc;ncia, conta corrente, PIX, cart&atilde;o"><input type="checkbox" data-cat="bancario"> Dados banc&aacute;rios</label>
                 <label title="Senha, token, chave de API"><input type="checkbox" data-cat="credencial"> Senhas e chaves</label>
                 <label title="Data de nascimento"><input type="checkbox" data-cat="nascimento"> Nascimento</label>
-                <label title="Valor, pre&ccedil;o, sal&aacute;rio, saldo, limite, R$"><input type="checkbox" data-cat="valor"> Valores (R$)</label>
-                <label title="Itens, grupos e paradas da Vis&atilde;o PCP"><input type="checkbox" data-cat="produto"> Produtos (PCP)</label>
-                <label><input type="checkbox" data-cat="logo"> Logo do cliente</label>
+                <label title="Valor, pre&ccedil;o, sal&aacute;rio, saldo, limite, R$. Vem desativado: ative s&oacute; se n&atilde;o precisar mostrar valores."><input type="checkbox" data-cat="valor"> Valores (R$)</label>
+                <label title="Descri&ccedil;&atilde;o de produto, item ou mercadoria em qualquer tela (inclui itens, grupos e paradas da Vis&atilde;o PCP). Vem desativado."><input type="checkbox" data-cat="produto"> Produtos</label>
+                <label title="Imagem com &quot;logo&quot; no nome, id ou classe"><input type="checkbox" data-cat="logo"> Logo do cliente</label>
             </div>
-            <p class="explica" style="margin-top:6px">Valores (R$) vem desligado: ligue s&oacute; se o v&iacute;deo n&atilde;o precisar mostrar valores.</p>
         </div>
     </details>
 
-    <details>
-        <summary>Trocas fixas e mem&oacute;ria</summary>
+    <details class="bloco">
+        <summary>Substitui&ccedil;&otilde;es e mem&oacute;ria</summary>
         <div class="corpo">
-            <p class="explica">Um por linha, REAL = FICT&Iacute;CIO. Ex.: nome do usu&aacute;rio no cabe&ccedil;alho.</p>
+            <p class="explica">Uma por linha: REAL = FICT&Iacute;CIO</p>
             <textarea id="termos" placeholder="FRIGORIFICO XYZ = EMPRESA DEMO"></textarea>
-            <p class="explica">Os nomes reais que a m&aacute;scara aprendeu ficam s&oacute; na mem&oacute;ria do Chrome e somem ao fechar o navegador. A numera&ccedil;&atilde;o (Cliente 1, Cliente 2...) fica guardada sem o nome real. Apagar tudo limpa nomes, numera&ccedil;&atilde;o, trocas fixas e marca&ccedil;&otilde;es de texto.</p>
             <div class="linha">
-                <button id="esquecer" class="acao" type="button">Apagar tudo (<span id="qtdNomes">0</span> nomes)</button>
+                <button id="esquecer" class="acao" type="button" title="Limpa nomes aprendidos (somem tamb&eacute;m ao fechar o Chrome), numera&ccedil;&atilde;o, substitui&ccedil;&otilde;es e ajustes de texto">Limpar mem&oacute;ria (<span id="qtdNomes">0</span> nomes)</button>
             </div>
         </div>
     </details>
 
-    <p class="rodape">
-        Atalhos: <kbd>Alt+Shift+M</kbd> liga/desliga &middot; segure <kbd>Alt</kbd> e passe o mouse para ver o alvo &middot;
-        <kbd>Alt+clique</kbd> marca/desmarca
-    </p>
+    <div class="rodape">
+        <span><kbd>Alt+Shift+M</kbd> ativa &middot; <kbd>Alt+clique</kbd> ajusta</span>
+        <span id="versao"></span>
+    </div>
 
     <script src="popup.js"></script>
 </body>

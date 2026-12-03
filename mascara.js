@@ -16,7 +16,7 @@
     if (window.__mascaraERP) { return; }
     window.__mascaraERP = true;
 
-    var CATS_PADRAO = {pessoa: true, empresa: true, local: true, documento: true, contato: true, placa: true, produto: true, logo: true,
+    var CATS_PADRAO = {pessoa: true, empresa: true, local: true, documento: true, contato: true, placa: true, produto: false, logo: true,
                        bancario: true, credencial: true, nascimento: true, valor: false};
     var GRUPO_CAT = {pessoa: "pessoa", vazio: "pessoa", empresa: "empresa", local: "local", endereco: "local",
                      documento: "documento", contato: "contato", placa: "placa", propriedade: "local", gps: "local",
@@ -70,18 +70,57 @@
         return null;
     }
 
+    var vavisoInicio = null;
+
     function fliberaInicio() {
         if (vocultaInicio) { vocultaInicio.remove(); vocultaInicio = null; }
+        if (vavisoInicio) { vavisoInicio.remove(); vavisoInicio = null; }
+    }
+
+    function fbotaoAviso(vtexto, vprincipal, vacao) {
+        var vb = document.createElement("button");
+        vb.type = "button";
+        vb.textContent = vtexto;
+        vb.style.cssText = "margin:0 4px;padding:6px 14px;border-radius:4px;cursor:pointer;font:600 12px 'Segoe UI',Arial,sans-serif;" +
+                           (vprincipal ? "border:0;background:#2b4184;color:#fff;" : "border:1px solid #c9d4e3;background:#fff;color:#2b4184;");
+        vb.addEventListener("click", vacao);
+        return vb;
+    }
+
+    function favisoInicio() {
+        if (!vocultaInicio || vavisoInicio || !document.documentElement) { return; }
+        vavisoInicio = document.createElement("div");
+        vavisoInicio.setAttribute("data-mascara-ui", "1");
+        vavisoInicio.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;visibility:visible;" +
+                                     "display:flex;align-items:center;justify-content:center;background:#f3f6fa;";
+
+        var vcaixa = document.createElement("div");
+        vcaixa.style.cssText = "max-width:420px;padding:16px 20px;border:1px solid #dbe3ee;border-left:4px solid #d9861c;border-radius:6px;" +
+                               "background:#fff;font:13px 'Segoe UI',Arial,sans-serif;color:#1f2937;text-align:center;";
+
+        var vtitulo = document.createElement("div");
+        vtitulo.style.cssText = "font-weight:600;margin-bottom:6px;";
+        vtitulo.textContent = "Generic Mask: prote\u00e7\u00e3o n\u00e3o carregou";
+
+        var vtexto = document.createElement("div");
+        vtexto.style.cssText = "margin-bottom:12px;color:#4b5563;";
+        vtexto.textContent = "A tela foi ocultada para n\u00e3o expor dados de clientes.";
+
+        vcaixa.appendChild(vtitulo);
+        vcaixa.appendChild(vtexto);
+        vcaixa.appendChild(fbotaoAviso("Recarregar", true, function () { location.reload(); }));
+        vcaixa.appendChild(fbotaoAviso("Mostrar sem prote\u00e7\u00e3o", false, fliberaInicio));
+        vavisoInicio.appendChild(vcaixa);
+        document.documentElement.appendChild(vavisoInicio);
     }
 
     (function () {
-        var vmarca = fmarcaLocal();
-        if (!(vmarca == "1" || (vmarca === null && vpareceErp)) || !document.documentElement) { return; }
+        if (!(vpareceErp || fmarcaLocal() == "1") || !document.documentElement) { return; }
         vocultaInicio = document.createElement("style");
         vocultaInicio.setAttribute("data-mascara-ui", "1");
         vocultaInicio.textContent = "html{visibility:hidden !important}";
         document.documentElement.appendChild(vocultaInicio);
-        setTimeout(fliberaInicio, 3000);
+        setTimeout(favisoInicio, 3000);
     })();
 
     /* ---------------------------------------------------------------------
@@ -446,9 +485,10 @@
                          "RESPONSAVEL", "CONTATO", "AVICULTOR", "SUINOCULTOR", "PECUARISTA", "PROPRIETARIO", "COMPRADOR",
                          "PARCEIRO", "NOME", "FUNCIONARIO", "COLABORADOR", "USUARIO", "INTEG", "MAE", "PAI", "CONJUGE",
                          "SOCIO", "TITULAR", "BENEFICIARIO", "DEPENDENTE", "EXTENSIONISTA", "VETERINARIO", "OPERADOR",
-                         "LOGIN", "SOLICITANTE", "ASSOCIADO", "COOPERADO", "ARRENDATARIO", "AGRICULTOR", "CORRENTISTA"]]
+                         "LOGIN", "SOLICITANTE", "ASSOCIADO", "COOPERADO", "ARRENDATARIO", "AGRICULTOR", "CORRENTISTA"]],
+        ["produto",     ["PRODUTO", "PRODUTOS", "ITEM", "ITENS", "MERCADORIA", "MERCADORIAS"]]
     ];
-    var NAO_CAB = ["ITEM", "PRODUTO", "PARADA", "MENU", "PROGRAMA", "ARQUIVO", "TABELA", "CAMPO", "COD", "COD.",
+    var NAO_CAB = ["PARADA", "MENU", "PROGRAMA", "ARQUIVO", "TABELA", "CAMPO", "COD", "COD.",
                    "CODIGO", "QTD", "QUANT", "QUANTIDADE", "DATA", "TIPO", "PESO", "STATUS", "SITUACAO",
                    "NUMERO", "NR", "NRO", "SEQ", "ID", "CENTRO"];
 
@@ -465,6 +505,7 @@
         propriedade: ["propriedade", "fazenda", "granja", "sitio", "nucleo"],
         local:       ["munic", "municipio", "cidade"],
         valor:       ["valor", "vlr", "preco", "salario", "saldo", "limite"],
+        produto:     ["produto", "mercadoria"],
         empresa:     ["cli", "clifor", "cliente", "razsoc", "razao", "fantasi", "fantasia", "fornec", "fornecedor",
                       "forn", "transp", "transportador", "empresa", "unidade", "filial", "estab"],
         pessoa:      ["integ", "integrado", "produtor", "motorista", "nome", "vend", "vendedor", "repres", "representante",
@@ -1159,7 +1200,7 @@
         return false;
     }
 
-    function favisoBloqueio() { ftoast("Generic Mask ligado: grava\u00e7\u00e3o bloqueada. Desligue (Alt+Shift+M) para salvar.", "#b42318"); }
+    function favisoBloqueio() { ftoast("Prote\u00e7\u00e3o ativa: altera\u00e7\u00e3o bloqueada. Desative (Alt+Shift+M) para salvar.", "#b42318"); }
 
     var vbloqueios = 0;
 
@@ -1325,7 +1366,7 @@
 
     function fmarcarComo(valvo, vmodo) {
         if (!vligado) {
-            ftoast(fsitePermitido() ? "Ligue o Generic Mask primeiro (Alt+Shift+M)"
+            ftoast(fsitePermitido() ? "Ative a prote\u00e7\u00e3o primeiro (Alt+Shift+M)"
                                     : "Site n\u00e3o liberado: painel do Generic Mask > Liberar este site");
             return;
         }
@@ -1349,7 +1390,7 @@
                 vlista.push(vd.regra);
                 if (vd.regra.tipo == "texto") { fesqueceNome(vd.regra.valor); }
             }
-            ftoast(vd.regra.rotulo + ": N\u00c3O mascarar" + (vd.regra.tipo == "coluna" ? " em todas as telas (desfazer: painel > Corre\u00e7\u00f5es)" : ""));
+            ftoast(vd.regra.rotulo + ": N\u00c3O mascarar" + (vd.regra.tipo == "coluna" ? " em todas as telas (desfazer: painel > Ajustes manuais)" : ""));
         }
 
         try { chrome.storage.local.set({regras: vlista}); } catch (e) {}
