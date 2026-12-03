@@ -13,6 +13,27 @@
     if (window.__mascaraProtege) { return; }
     window.__mascaraProtege = true;
 
+    function fmensagemMascarada(v) {
+        var vh = document.documentElement;
+        if (v === undefined || v === null || !vh) { return v; }
+        var vtexto = String(v);
+        try {
+            vh.removeAttribute("data-mascara-msg");
+            document.dispatchEvent(new CustomEvent("mascaraerp-msg", {detail: vtexto}));
+            var vsaida = vh.getAttribute("data-mascara-msg");
+            vh.removeAttribute("data-mascara-msg");
+            return (vsaida === null ? vtexto : vsaida);
+        } catch (e) { return vtexto; }
+    }
+
+    var valertOrig   = window.alert;
+    var vconfirmOrig = window.confirm;
+    var vpromptOrig  = window.prompt;
+
+    window.alert   = function (v) { return valertOrig.call(window, fmensagemMascarada(v)); };
+    window.confirm = function (v) { return vconfirmOrig.call(window, fmensagemMascarada(v)); };
+    window.prompt  = function (v, vpadrao) { return vpromptOrig.call(window, fmensagemMascarada(v), vpadrao); };
+
     var VERBOS = ["GRAVA", "GRAVAR", "SALVA", "SALVAR", "INCLUI", "INCLUIR", "EXCLUI", "EXCLUIR", "ALTERA", "ALTERAR",
                   "DELETA", "DELETAR", "CONFIRMA", "CONFIRMAR", "EFETIVA", "EFETIVAR", "ESTORNA", "ESTORNAR",
                   "APROVA", "APROVAR", "ENCERRA", "ENCERRAR", "REABRE", "REABRIR", "CANCELA", "CANCELAR",

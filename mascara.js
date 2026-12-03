@@ -24,7 +24,7 @@
                      produtoDesc: "produto", produto: "produto", arvore: "produto", grupo: "produto", parada: "produto"};
 
     var S = {ativo: false, cat: Object.assign({}, CATS_PADRAO), termos: [], regras: [], nomes: {},
-             sites: [], protege: true, conferir: false};
+             sites: [], protege: true, conferir: false, arquivos: true};
 
     var vligado    = false;
     var vobs       = null;
@@ -77,41 +77,90 @@
         if (vavisoInicio) { vavisoInicio.remove(); vavisoInicio = null; }
     }
 
-    function fbotaoAviso(vtexto, vprincipal, vacao) {
+    function fbotaoAviso(vtexto, vacao) {
         var vb = document.createElement("button");
         vb.type = "button";
         vb.textContent = vtexto;
-        vb.style.cssText = "margin:0 4px;padding:6px 14px;border-radius:4px;cursor:pointer;font:600 12px 'Segoe UI',Arial,sans-serif;" +
-                           (vprincipal ? "border:0;background:#2b4184;color:#fff;" : "border:1px solid #c9d4e3;background:#fff;color:#2b4184;");
+        vb.style.cssText = "height:24px;padding:0 16px;background:#deedf8;border:1px solid #79b7e7;border-radius:3px;color:#2e6e9e;font:600 12px 'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer;transition:background-color .15s;";
+        vb.addEventListener("mouseenter", function () { vb.style.background = "#ffffff"; vb.style.borderColor = "#f39471"; vb.style.color = "#ff4500"; });
+        vb.addEventListener("mouseleave", function () { vb.style.background = "#deedf8"; vb.style.borderColor = "#79b7e7"; vb.style.color = "#2e6e9e"; });
         vb.addEventListener("click", vacao);
         return vb;
     }
 
-    function favisoInicio() {
-        if (!vocultaInicio || vavisoInicio || !document.documentElement) { return; }
-        vavisoInicio = document.createElement("div");
-        vavisoInicio.setAttribute("data-mascara-ui", "1");
-        vavisoInicio.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;visibility:visible;" +
-                                     "display:flex;align-items:center;justify-content:center;background:#f3f6fa;";
+    function fveuAviso(vfundo, vtitulo, vtexto, vbotoes) {
+        var vveu = document.createElement("div");
+        vveu.setAttribute("data-mascara-ui", "1");
+        vveu.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;visibility:visible;" +
+                             "display:flex;align-items:center;justify-content:center;" + vfundo;
 
         var vcaixa = document.createElement("div");
-        vcaixa.style.cssText = "max-width:420px;padding:16px 20px;border:1px solid #dbe3ee;border-left:4px solid #d9861c;border-radius:6px;" +
-                               "background:#fff;font:13px 'Segoe UI',Arial,sans-serif;color:#1f2937;text-align:center;";
+        vcaixa.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:10px;max-width:440px;padding:24px 34px;" +
+                               "background:#ffffff;border:1px solid #82b5dc;border-radius:4px;box-shadow:0 12px 32px rgba(43,65,132,.15);" +
+                               "font:600 14px 'Segoe UI',Roboto,Arial,sans-serif;color:#2b4184;text-align:center;";
 
-        var vtitulo = document.createElement("div");
-        vtitulo.style.cssText = "font-weight:600;margin-bottom:6px;";
-        vtitulo.textContent = "Generic Mask: prote\u00e7\u00e3o n\u00e3o carregou";
+        var vt = document.createElement("div");
+        vt.textContent = vtitulo;
+        vcaixa.appendChild(vt);
 
-        var vtexto = document.createElement("div");
-        vtexto.style.cssText = "margin-bottom:12px;color:#4b5563;";
-        vtexto.textContent = "A tela foi ocultada para n\u00e3o expor dados de clientes.";
+        if (vtexto) {
+            var vd = document.createElement("div");
+            vd.style.cssText = "font-weight:400;font-size:12px;color:#4b5563;";
+            vd.textContent = vtexto;
+            vcaixa.appendChild(vd);
+        }
 
-        vcaixa.appendChild(vtitulo);
-        vcaixa.appendChild(vtexto);
-        vcaixa.appendChild(fbotaoAviso("Recarregar", true, function () { location.reload(); }));
-        vcaixa.appendChild(fbotaoAviso("Mostrar sem prote\u00e7\u00e3o", false, fliberaInicio));
-        vavisoInicio.appendChild(vcaixa);
+        if (vbotoes && vbotoes.length) {
+            var vlinha = document.createElement("div");
+            vlinha.style.cssText = "display:flex;gap:8px;margin-top:4px;";
+            vbotoes.forEach(function (vb) { vlinha.appendChild(fbotaoAviso(vb[0], vb[1])); });
+            vcaixa.appendChild(vlinha);
+        }
+
+        vveu.appendChild(vcaixa);
+        return vveu;
+    }
+
+    function favisoInicio() {
+        if (!vocultaInicio || vavisoInicio || !document.documentElement) { return; }
+        vavisoInicio = fveuAviso("background:#f5faff;", "Generic Mask: prote\u00e7\u00e3o n\u00e3o carregou",
+                                 "A tela foi ocultada para n\u00e3o expor dados de clientes.",
+                                 [["Recarregar", function () { location.reload(); }], ["Mostrar sem prote\u00e7\u00e3o", fliberaInicio]]);
         document.documentElement.appendChild(vavisoInicio);
+    }
+
+    var vpanico = null;
+
+    function fpanico(vocultar) {
+        if (window !== window.top) { return; }
+        if (!vocultar || !fsitePermitido()) {
+            if (vpanico) { vpanico.remove(); vpanico = null; }
+            return;
+        }
+        if (vpanico || !document.documentElement) { return; }
+        vpanico = fveuAviso("background:rgba(245,250,255,.82);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);",
+                            "Tela pausada", "Alt+Shift+O para voltar",
+                            [["Mostrar tela", function () { try { chrome.storage.session.set({panico: false}); } catch (e) { fpanico(false); } }]]);
+        document.documentElement.appendChild(vpanico);
+    }
+
+    var vehPdf = (document.contentType === "application/pdf");
+    var vpdfOculto = false;
+
+    function fpdf() {
+        if (!vehPdf) { return; }
+        var vocultar = vligado && S.arquivos;
+        if (vocultar && !vpdfOculto && document.documentElement) {
+            vpdfOculto = true;
+            var vestilo = document.createElement("style");
+            vestilo.setAttribute("data-mascara-ui", "1");
+            vestilo.textContent = "embed,object{display:none !important}";
+            document.documentElement.appendChild(vestilo);
+            document.documentElement.appendChild(fveuAviso("background:#f5faff;", "Relat\u00f3rio em PDF oculto",
+                "PDF n\u00e3o \u00e9 mascarado. Desative a prote\u00e7\u00e3o (Alt+Shift+M) para ver o relat\u00f3rio.", null));
+        } else if (!vocultar && vpdfOculto) {
+            location.reload();
+        }
     }
 
     (function () {
@@ -1196,6 +1245,7 @@
         if (S.ativo && fsitePermitido()) { fligar(); } else { fdesligar(); }
         fmarcaProtecao();
         fmarcaLocal(vligado ? "1" : "0");
+        fpdf();
         fliberaInicio();
     }
 
@@ -1206,9 +1256,9 @@
         var vt = document.createElement("div");
         vt.setAttribute("data-mascara-ui", "1");
         vt.textContent = vmsg;
-        vt.style.cssText = "position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:2147483647;" +
-                           "background:" + (vcor || "#2b4184") + ";color:#fff;font:600 13px 'Segoe UI',Arial,sans-serif;" +
-                           "padding:8px 16px;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;max-width:80vw;";
+        vt.style.cssText = "position:fixed;left:50%;bottom:50px;transform:translateX(-50%);z-index:2147483647;" +
+                           "background:" + (vcor || "#2b4184") + ";color:#fff;font:13px 'Segoe UI',Roboto,Arial,sans-serif;" +
+                           "min-width:260px;max-width:480px;padding:8px 16px;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;";
         (document.body || document.documentElement).appendChild(vt);
         setTimeout(function () { vt.remove(); }, 3000);
     }
@@ -1233,6 +1283,20 @@
     var vbloqueios = 0;
 
     document.addEventListener("mascaraerp-bloqueado", function () { vbloqueios++; if (vligado) { favisoBloqueio(); } }, true);
+
+    function fmensagemFake(vtexto) {
+        return vtexto.split(/(\r?\n)/).map(function (vl) {
+            if (!vl.trim()) { return vl; }
+            var vr = flinhaRotulo(vl);
+            return (vr === null ? fglobalTexto(vl) : vr);
+        }).join("");
+    }
+
+    document.addEventListener("mascaraerp-msg", function (ev) {
+        if (!vligado || typeof ev.detail != "string" || !document.documentElement) { return; }
+        var vnovo = fmensagemFake(ev.detail);
+        if (vnovo !== ev.detail) { document.documentElement.setAttribute("data-mascara-msg", vnovo); }
+    }, true);
 
     document.addEventListener("click", function (ev) {
         if (ev.altKey || !vligado || !S.protege) { return; }
@@ -1430,6 +1494,7 @@
     try {
         chrome.runtime.onMessage.addListener(function (vmsg) {
             if (vmsg && (vmsg.mascaraMenu == "mascarar" || vmsg.mascaraMenu == "naoMascarar")) { fmenu(vmsg.mascaraMenu); }
+            if (vmsg && typeof vmsg.gmAviso == "string" && window === window.top) { ftoast(vmsg.gmAviso, "#b42318"); }
         });
     } catch (e) {}
 
@@ -1484,6 +1549,7 @@
         if ("sites" in vall) { S.sites = vall.sites || []; }
         if ("protege" in vall) { S.protege = (vall.protege !== false); }
         if ("conferir" in vall) { S.conferir = !!vall.conferir; }
+        if ("arquivos" in vall) { S.arquivos = (vall.arquivos !== false); }
         if (!vparcial) {
             for (var k in vall) {
                 if (k.indexOf("n:") == 0) { S.nomes[k.substring(2)] = vall[k]; }
@@ -1511,6 +1577,7 @@
             try {
                 chrome.storage.session.get(null, function (vsessao) {
                     if (!chrome.runtime.lastError && vsessao) { faplica(vsessao, false); }
+                    fpanico(!!(vsessao && vsessao.panico));
                     fsegue();
                 });
             } catch (e) { fsegue(); }
@@ -1524,6 +1591,7 @@
             var vtemNomes = false;
 
             for (var k in vmud) {
+                if (k == "panico") { fpanico(!!vmud[k].newValue); continue; }
                 if (k.indexOf("f:") == 0) { fnumeroMudou(k, vmud[k].newValue); continue; }
                 if (k.indexOf("n:") == 0) {
                     if (vmud[k].newValue !== undefined) { S.nomes[k.substring(2)] = vmud[k].newValue; }
@@ -1544,7 +1612,7 @@
                 if (vantes && vligado && vtemConfig) { frefazer(); }
                 return;
             }
-            if (vtemConfig) { frefazer(); fmarcaProtecao(); return; }
+            if (vtemConfig) { frefazer(); fmarcaProtecao(); fpdf(); return; }
             if (vtemNomes) { fpassaGlobal(); }
         });
     } catch (e) {}

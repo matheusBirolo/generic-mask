@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Generic Mask",
-  "version": "1.5.2",
-  "description": "Mascara dados de clientes nas telas do ERP para apresenta\u00e7\u00f5es, chamadas e grava\u00e7\u00f5es. Alt+Shift+M ativa/desativa; bot\u00e3o direito > Generic Mask ajusta um campo.",
+  "version": "1.6.0",
+  "description": "Mascara dados de clientes nas telas do ERP para apresenta\u00e7\u00f5es, chamadas e grava\u00e7\u00f5es. Alt+Shift+M ativa/desativa; Alt+Shift+O oculta a tela; bot\u00e3o direito > Generic Mask ajusta um campo.",
   "icons": {
     "16": "icones/gm-16.png",
     "32": "icones/gm-32.png",
@@ -14,7 +14,8 @@
     "activeTab",
     "contextMenus",
     "scripting",
-    "declarativeNetRequest"
+    "declarativeNetRequest",
+    "downloads"
   ],
   "optional_host_permissions": [
     "*://*/*"
@@ -37,6 +38,12 @@
         "default": "Alt+Shift+M"
       },
       "description": "Ativa/desativa a prote\u00e7\u00e3o"
+    },
+    "ocultar-tela": {
+      "suggested_key": {
+        "default": "Alt+Shift+O"
+      },
+      "description": "Oculta/mostra a tela na hora"
     }
   },
   "content_scripts": [

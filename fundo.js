@@ -1,7 +1,7 @@
 /* Generic Mask - estado inicial, selo ON no icone, atalho Alt+Shift+M e menu do botao direito */
 var CATS_PADRAO = {pessoa: true, empresa: true, local: true, documento: true, contato: true, placa: true, produto: false, logo: true,
                    bancario: true, credencial: true, nascimento: true, valor: false};
-var PADRAO = {ativo: false, cat: CATS_PADRAO, regras: [], termos: "", sites: [], protege: true, conferir: false};
+var PADRAO = {ativo: false, cat: CATS_PADRAO, regras: [], termos: "", sites: [], protege: true, conferir: false, arquivos: true};
 
 /* Rede: com mascara + bloqueio ligados, o Chrome barra GET de gravacao para os sites do ERP
    (frame, imagem, endereco digitado); POST e barrado no protege.js, que le o corpo */
@@ -172,6 +172,53 @@ function falterna() {
     chrome.storage.local.get("ativo", function (vr) { chrome.storage.local.set({ativo: !vr.ativo}); });
 }
 
+function falternaPanico() {
+    chrome.storage.session.get("panico", function (vr) {
+        void chrome.runtime.lastError;
+        chrome.storage.session.set({panico: !(vr && vr.panico)});
+    });
+}
+
+var vcacheArq = null;
+
+function fleArquivos(vfim) {
+    if (vcacheArq) { vfim(vcacheArq); return; }
+    chrome.storage.local.get(["ativo", "arquivos", "sites"], function (vr) { vcacheArq = vr || {}; vfim(vcacheArq); });
+}
+
+function fenderecoErp(vurl, vsites) {
+    var vu = String(vurl || "");
+    if (vu.indexOf("blob:") == 0) { vu = vu.substring(5); }
+    try {
+        var vx = new URL(vu);
+        return /^\/(webpro|sistema)\//i.test(vx.pathname) || /(^|\.)agrosys\.com\.br$/i.test(vx.hostname) ||
+               (vsites || []).indexOf(vx.origin) >= 0;
+    } catch (e) { return false; }
+}
+
+function favisaAba(vtexto) {
+    chrome.tabs.query({active: true}, function (vabas) {
+        void chrome.runtime.lastError;
+        (vabas || []).forEach(function (vtab) {
+            if (vtab.id >= 0) { chrome.tabs.sendMessage(vtab.id, {gmAviso: vtexto}, {frameId: 0}, function () { void chrome.runtime.lastError; }); }
+        });
+    });
+}
+
+chrome.downloads.onDeterminingFilename.addListener(function (vitem, vsugere) {
+    fleArquivos(function (vr) {
+        var vbarra = vr.ativo && vr.arquivos !== false &&
+                     (fenderecoErp(vitem.url, vr.sites) || fenderecoErp(vitem.finalUrl, vr.sites) || fenderecoErp(vitem.referrer, vr.sites));
+        if (!vbarra) { vsugere(); return; }
+        chrome.downloads.cancel(vitem.id, function () {
+            void chrome.runtime.lastError;
+            chrome.downloads.erase({id: vitem.id}, function () { void chrome.runtime.lastError; });
+        });
+        favisaAba("Prote\u00e7\u00e3o ativa: download bloqueado (arquivo baixado n\u00e3o \u00e9 mascarado). Desative (Alt+Shift+M) para baixar.");
+    });
+    return true;
+});
+
 function fsincronizaMenus() {
     chrome.storage.local.get(["ativo", "conferir", "protege"], function (vr) {
         var vfim = function () { void chrome.runtime.lastError; };
@@ -192,6 +239,7 @@ function fcriaMenus() {
         chrome.contextMenus.create({id: "protege", parentId: "raiz", type: "checkbox", title: "Bloquear altera\u00e7\u00f5es no ERP", contexts: vtodos});
         chrome.contextMenus.create({id: "sep2", parentId: "raiz", type: "separator", contexts: vtodos});
         chrome.contextMenus.create({id: "alternar", parentId: "raiz", title: "Ativar/desativar prote\u00e7\u00e3o", contexts: vtodos});
+        chrome.contextMenus.create({id: "panico", parentId: "raiz", title: "Ocultar/mostrar a tela  (Alt+Shift+O)", contexts: vtodos});
         fsincronizaMenus();
     });
 }
@@ -235,12 +283,14 @@ chrome.runtime.onMessage.addListener(function (vmsg, vremetente) {
 
 chrome.commands.onCommand.addListener(function (vcmd) {
     if (vcmd == "alternar-mascara") { falterna(); }
+    if (vcmd == "ocultar-tela") { falternaPanico(); }
 });
 
 chrome.contextMenus.onClicked.addListener(function (vinfo, vtab) {
     var vid = vinfo.menuItemId;
 
     if (vid == "alternar") { falterna(); return; }
+    if (vid == "panico") { falternaPanico(); return; }
 
     if (vid == "conferir" || vid == "protege") {
         var vgrava = {};
@@ -256,6 +306,7 @@ chrome.contextMenus.onClicked.addListener(function (vinfo, vtab) {
 
 chrome.storage.onChanged.addListener(function (vmud, varea) {
     if (varea != "local") { return; }
+    if (vmud.ativo || vmud.arquivos || vmud.sites) { vcacheArq = null; }
     if (vmud.ativo) { fbadge(!!vmud.ativo.newValue); }
     if (vmud.ativo || vmud.conferir || vmud.protege) { fsincronizaMenus(); }
     if (vmud.ativo || vmud.protege || vmud.sites) { fbloqueioRede(); }

@@ -38,7 +38,8 @@ Instalar (uma vez)
    Trocou a pasta por uma versão nova: recarregar é obrigatório, senão o
    Chrome segue com parte da versão antiga.
    Não renomeie a pasta: o Chrome trata como outra extensão e perde as marcações.
-   O Chrome pode pedir para aceitar a permissão nova ("bloquear conteúdo").
+   O Chrome pode pedir para aceitar permissão nova ("bloquear conteúdo",
+   "gerenciar downloads").
 4. Fixe o ícone (quebra-cabeça > alfinete).
 
 Usar (apresentação, chamada ou gravação)
@@ -85,20 +86,37 @@ faça login antes de ativar a proteção.
 Para mostrar uma tela de inclusão: desmarque "Bloquear alterações no ERP"
 enquanto navega e marque de novo depois.
 
+Ocultar a tela na hora
+----------------------
+Alt+Shift+O (ou ícone > Ocultar tela, ou botão direito > Generic Mask) borra a
+tela do ERP na hora, com o aviso "Tela pausada". Serve para quando aparece algo
+inesperado na chamada; funciona com a proteção ativa ou não.
+Alt+Shift+O de novo (ou o botão "Mostrar tela") volta.
+
+PDF, downloads e mensagens
+--------------------------
+Com a proteção ativa e "Bloquear PDF e downloads" marcado:
+- relatório em PDF do ERP fica oculto (aviso "Relatório em PDF oculto");
+  desative a proteção para ver;
+- download vindo do ERP (Excel, CSV, PDF) é cancelado, com aviso vermelho.
+Mensagens de alerta/confirmação do ERP (janelinha do navegador) saem
+mascaradas: nomes já vistos na tela, "Cliente: X", CPF, CNPJ, telefone...
+
 Cuidados
 --------
 - O bloqueio barra todo envio (POST) e a gravação por endereço com nome
   comum; gravação por endereço com nome fora do padrão pode passar.
   Não trabalhe com a proteção ativa: use só para apresentar ou gravar.
-- Não troca texto dentro de imagem, PDF, gráfico desenhado em canvas nem
-  caixa de texto grande (observação de várias linhas): confira antes de filmar.
+- Não troca texto dentro de imagem, gráfico desenhado em canvas nem caixa de
+  texto grande (observação de várias linhas): confira antes de apresentar.
+  PDF e download só são barrados quando vêm do ERP ou de site liberado.
 - Linhas Total, Subtotal, Média, Outros e opções "Selecione"/"Todos" não são
   trocadas ("Total FULANO" vira "Total Cliente 1").
 - Datas comuns (emissão, entrega), unidade, centro de custo e códigos de
   produto não são trocados. Nome de servidor/domínio: use Substituições.
 - Logo que não tenha "logo" no nome do arquivo/classe: botão direito nela >
   Mascarar isto (uma vez; fica guardado).
-- Atalho Alt+Shift+M ocupado por outra extensão: chrome://extensions/shortcuts.
+- Atalho Alt+Shift+M ou Alt+Shift+O ocupado: chrome://extensions/shortcuts.
 - Os nomes reais aprendidos ficam só na memória do Chrome e somem ao fechar
   o navegador. "Limpar memória" (ícone > Substituições e memória) limpa nomes,
   numeração (recomeça em 1), substituições e ajustes de texto.

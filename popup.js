@@ -1,7 +1,7 @@
 /* Generic Mask - painel do icone */
 var CATS_PADRAO = {pessoa: true, empresa: true, local: true, documento: true, contato: true, placa: true, produto: false, logo: true,
                    bancario: true, credencial: true, nascimento: true, valor: false};
-var vestado = {ativo: false, cat: CATS_PADRAO, regras: [], termos: "", sites: [], protege: true, conferir: false};
+var vestado = {ativo: false, cat: CATS_PADRAO, regras: [], termos: "", sites: [], protege: true, conferir: false, arquivos: true, panico: false};
 var vtimerTermos = null;
 var vaba = {id: -1, origem: "", erp: false, frames: null, topo: null, permissao: false};
 
@@ -75,6 +75,7 @@ function frenderCartao() {
     fid("caixaBloq").hidden = !vestado.protege;
 
     fid("siteManual").hidden = !(vmanual && vliberado && !verp);
+    document.querySelectorAll(".btnPanico").forEach(function (vb) { vb.textContent = (vestado.panico ? "Mostrar tela" : "Ocultar tela"); });
     fid("siteNome").textContent = vaba.origem.replace(/^https?:\/\//, "");
 }
 
@@ -86,10 +87,13 @@ function frender(vall) {
     vestado.sites    = vall.sites || [];
     vestado.protege  = (vall.protege !== false);
     vestado.conferir = !!vall.conferir;
+    vestado.arquivos = (vall.arquivos !== false);
+    vestado.panico   = !!vall.panico;
 
     fid("alternar").classList.toggle("ligado", vestado.ativo);
     fid("conferir").checked = vestado.conferir;
     fid("protege").checked = vestado.protege;
+    fid("arquivos").checked = vestado.arquivos;
 
     document.querySelectorAll("[data-cat]").forEach(function (vchk) {
         vchk.checked = (vestado.cat[vchk.getAttribute("data-cat")] !== false);
@@ -168,6 +172,11 @@ fid("remover").addEventListener("click", function () {
 
 fid("conferir").addEventListener("change", function (ev) { chrome.storage.local.set({conferir: ev.target.checked}); });
 fid("protege").addEventListener("change", function (ev) { chrome.storage.local.set({protege: ev.target.checked}); });
+fid("arquivos").addEventListener("change", function (ev) { chrome.storage.local.set({arquivos: ev.target.checked}); });
+
+document.querySelectorAll(".btnPanico").forEach(function (vb) {
+    vb.addEventListener("click", function () { chrome.storage.session.set({panico: !vestado.panico}); });
+});
 
 document.querySelectorAll("[data-cat]").forEach(function (vchk) {
     vchk.addEventListener("change", function () {

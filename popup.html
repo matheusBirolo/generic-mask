@@ -11,7 +11,7 @@
         margin: 0;
         font: 12px "Segoe UI", Roboto, Arial, sans-serif;
         color: #1f2937;
-        background: #f3f6fa;
+        background: #f5faff;
     }
     [hidden] {
         display: none !important;
@@ -148,19 +148,28 @@
     .numeros .bloq em {
         color: #b42318;
     }
-    .principal {
-        width: 100%;
-        height: 30px;
+    .acoes {
+        display: flex;
+        gap: 6px;
         margin-top: 10px;
-        border: 0;
-        border-radius: 4px;
-        background: #2b4184;
-        color: #ffffff;
+    }
+    .btnpcp,
+    button.acao {
+        height: 24px;
+        padding: 0 14px;
+        border: 1px solid #79b7e7;
+        border-radius: 3px;
+        background: #deedf8;
+        color: #2e6e9e;
         font: 600 12px "Segoe UI", Roboto, Arial, sans-serif;
         cursor: pointer;
+        transition: background-color 0.15s;
     }
-    .principal:hover {
-        background: #1f3168;
+    .btnpcp:hover,
+    button.acao:hover {
+        border-color: #f39471;
+        background: #ffffff;
+        color: #ff4500;
     }
     .sub {
         display: block;
@@ -303,19 +312,8 @@
         margin-top: 8px;
     }
     button.acao {
-        flex: 1;
-        height: 26px;
-        padding: 0 8px;
-        border: 1px solid #c9d4e3;
-        border-radius: 4px;
-        background: #ffffff;
-        color: #2b4184;
-        font: 600 11px "Segoe UI", Roboto, Arial, sans-serif;
-        cursor: pointer;
-    }
-    button.acao:hover {
-        border-color: #2b4184;
-        background: #f3f6fa;
+        padding: 0 12px;
+        font-size: 11px;
     }
     button.acao:disabled {
         opacity: 0.45;
@@ -323,10 +321,20 @@
     }
     .rodape {
         display: flex;
+        align-items: flex-end;
+        gap: 8px;
         justify-content: space-between;
         margin: 2px 12px 10px 12px;
         font-size: 11px;
         color: #8a94a3;
+    }
+    .atalhos {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+    }
+    .atalhos span {
+        white-space: nowrap;
     }
     kbd {
         padding: 0 4px;
@@ -351,7 +359,7 @@
         <div id="cDesligada" hidden>
             <div class="estado"><span class="ponto"></span>Prote&ccedil;&atilde;o desativada</div>
             <p>Os dados reais dos clientes est&atilde;o vis&iacute;veis.</p>
-            <button id="ligar" class="principal" type="button">Ativar prote&ccedil;&atilde;o</button>
+            <div class="acoes"><button id="ligar" class="btnpcp" type="button">Ativar prote&ccedil;&atilde;o</button><button class="btnpcp btnPanico" type="button" title="Oculta a tela na hora (Alt+Shift+O)">Ocultar tela</button></div>
         </div>
         <div id="cLigada" hidden>
             <div class="estado"><span class="ponto"></span>Prote&ccedil;&atilde;o ativa</div>
@@ -360,12 +368,13 @@
                 <div><em id="nTrocas">0</em><span>dados mascarados</span></div>
                 <div id="caixaBloq" class="bloq"><em id="nBloq">0</em><span>altera&ccedil;&otilde;es bloqueadas</span></div>
             </div>
+            <div class="acoes"><button class="btnpcp btnPanico" type="button" title="Oculta a tela na hora (Alt+Shift+O)">Ocultar tela</button></div>
         </div>
         <div id="cFora" hidden>
             <div class="estado"><span class="ponto"></span>P&aacute;gina n&atilde;o liberada</div>
             <p>Se esta p&aacute;gina faz parte do ERP (menu, cabe&ccedil;alho), libere o endere&ccedil;o.</p>
             <p class="nota">O Chrome vai pedir permiss&atilde;o para &quot;ler e alterar seus dados&quot; neste endere&ccedil;o. &Eacute; o aviso padr&atilde;o dele: a extens&atilde;o s&oacute; troca o que aparece na tela e n&atilde;o altera nada no ERP.</p>
-            <button id="liberar" class="principal" type="button">Liberar este site</button>
+            <div class="acoes"><button id="liberar" class="btnpcp" type="button">Liberar este site</button></div>
         </div>
         <div id="cNavegador" hidden>
             <div class="estado"><span class="ponto"></span>Nenhuma tela do ERP</div>
@@ -378,6 +387,7 @@
         <span class="titulo">Op&ccedil;&otilde;es</span>
         <label class="opcao"><input type="checkbox" id="conferir"><span><b>Destacar dados mascarados</b><small>Contorno verde para conferir a tela</small></span></label>
         <label class="opcao" title="Com a prote&ccedil;&atilde;o ativa, nada &eacute; enviado ao servidor do ERP (salvar, excluir, formul&aacute;rio, login)."><input type="checkbox" id="protege"><span><b>Bloquear altera&ccedil;&otilde;es no ERP</b><small>Nada &eacute; salvo enquanto a prote&ccedil;&atilde;o estiver ativa</small></span></label>
+        <label class="opcao" title="Relat&oacute;rio em PDF e arquivo baixado (Excel, CSV) n&atilde;o passam pela m&aacute;scara: com a prote&ccedil;&atilde;o ativa, o PDF fica oculto e o download &eacute; cancelado."><input type="checkbox" id="arquivos"><span><b>Bloquear PDF e downloads</b><small>Relat&oacute;rio e arquivo baixado n&atilde;o s&atilde;o mascarados</small></span></label>
     </div>
 
     <details class="bloco">
@@ -423,7 +433,7 @@
     </details>
 
     <div class="rodape">
-        <span><kbd>Alt+Shift+M</kbd> ativa &middot; <kbd>Alt+clique</kbd> ajusta</span>
+        <span class="atalhos"><span><kbd>Alt+Shift+M</kbd> ativa</span><span><kbd>Alt+Shift+O</kbd> oculta a tela</span><span><kbd>Alt+clique</kbd> ajusta</span></span>
         <span id="versao"></span>
     </div>
 
