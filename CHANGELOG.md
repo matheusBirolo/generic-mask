@@ -1,0 +1,43 @@
+# Histórico de versões
+
+Download da versão mais recente: [GenericMask.zip](https://github.com/matheusBirolo/generic-mask/releases/latest/download/GenericMask.zip)
+
+## [1.6.0](https://github.com/matheusBirolo/generic-mask/releases/tag/v1.6.0): Ocultar tela, bloqueio de PDF/downloads e alertas mascarados
+
+- `Alt+Shift+O` (ou ícone > Ocultar tela, ou botão direito) borra a tela do ERP na hora, com o aviso "Tela pausada". Funciona com a proteção ativa ou não.
+- Com "Bloquear PDF e downloads" marcado, o relatório em PDF do ERP fica oculto e os downloads vindos do ERP (Excel, CSV, PDF) são cancelados.
+- As mensagens de alerta e confirmação do ERP saem mascaradas (nomes já vistos na tela, CPF, CNPJ, telefone...).
+- Nova permissão "gerenciar downloads": o Chrome pede para aceitar.
+
+## [1.5.2](https://github.com/matheusBirolo/generic-mask/tree/v1.5.2): Mais sinônimos de títulos de coluna
+
+- Reconhece mais títulos e abreviações de coluna e campo (Material, Insumo, Ração, Embalagem, Marca, entre outros).
+- Correção: "Nome do Produto" era tratado como pessoa e mascarado mesmo com Produtos desligado.
+
+## [1.5.1](https://github.com/matheusBirolo/generic-mask/tree/v1.5.1): Painel reformulado, início protegido e categoria Produtos
+
+- Painel redesenhado na paleta Agrosys, com termos de apresentação e chamada: Ativar proteção, Bloquear alterações no ERP, Destacar dados mascarados, Ajustes manuais, Categorias de dados, Substituições e memória.
+- O painel avisa quando falta a permissão do site.
+- Início protegido: a tela do ERP fica oculta até a máscara ser aplicada. Se a máscara não for aplicada em 3 s, aparece um aviso com Recarregar e Mostrar sem proteção.
+- Nova categoria Produtos (Produto, Item, Mercadoria) em qualquer tela, desligada de fábrica.
+
+## [1.5.0](https://github.com/matheusBirolo/generic-mask/tree/v1.5.0): Atualização de segurança
+
+- A extensão só carrega nas telas do ERP (`/webpro/`, `/sistema/`), em `*.agrosys.com.br` e nos sites liberados. Gmail, Teams, banco e outros sites não recebem a extensão.
+- "Liberar este site" pede permissão do Chrome só para aquele endereço.
+- Com o bloqueio ativo, todo envio ao servidor do ERP (POST: formulário, ajax, login) é barrado, mesmo sem botão de gravar.
+- O bloqueio também é feito por regra de rede do Chrome, não só na página.
+- Os nomes reais aprendidos ficam só na memória da sessão e somem ao fechar o navegador.
+- Consultas com cabeçalho fixo passam a ter a coluna reconhecida.
+
+## [1.4.2](https://github.com/matheusBirolo/generic-mask/tree/v1.4.2): Versão base
+
+Primeira versão distribuída à equipe.
+
+- Troca dado de cliente na tela por valor fictício numerado (Cliente 1, Motorista 1, CPF 000.000.000-01, placa AAA0001), em telas, iframes e pop-ups do ERP, inclusive após F5.
+- Categorias: pessoa, empresa, local, documento, contato, placa, dados bancários, senha, nascimento, valores (desligado de fábrica) e logo do cliente.
+- Visão PCP mascarada.
+- Botão direito > Mascarar isto / Não mascarar isto, valendo para a coluna em todas as telas.
+- Destaque do que foi trocado, para conferência.
+- Bloqueio de gravação no ERP (Gravar, Excluir, p_grava..., pExclui...).
+- Atalho `Alt+Shift+M`.
