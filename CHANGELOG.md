@@ -2,6 +2,11 @@
 
 Download da versão mais recente: [GenericMask.zip](https://github.com/matheusBirolo/generic-mask/releases/latest/download/GenericMask.zip)
 
+## [1.8.3](https://github.com/matheusBirolo/generic-mask/releases/tag/v1.8.3): Icone piscando em laranja no lugar do selo ON
+
+- O aviso de proteção ativa ficou mais discreto: no lugar do selo "ON", o ícone da extensão fica piscando em laranja enquanto a proteção está ligada.
+- Ao desligar a proteção (Alt+Shift+M), o ícone volta ao azul normal.
+
 ## [1.8.2](https://github.com/matheusBirolo/generic-mask/releases/tag/v1.8.2): Selo ON piscando com a protecao ativa
 
 - O selo "ON" no ícone da extensão agora pisca enquanto a proteção está ativa, para ninguém esquecer a máscara ligada (com ela ligada, gravar no ERP fica bloqueado).

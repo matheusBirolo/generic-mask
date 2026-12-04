@@ -164,22 +164,65 @@ function fbloqueioRede() {
 
 var vpiscaTimer = null;
 var vpiscaFase = false;
+var vpiscaGeracao = 0;
+var vicones = null;
+
+function fdesenhaIcone(vtam) {
+    return fetch(chrome.runtime.getURL("icones/gm-" + vtam + ".png"))
+        .then(function (vr) { return vr.blob(); })
+        .then(function (vb) { return createImageBitmap(vb); })
+        .then(function (vimg) {
+            var vtela = new OffscreenCanvas(vtam, vtam);
+            var vctx = vtela.getContext("2d");
+            vctx.drawImage(vimg, 0, 0, vtam, vtam);
+            var vnormal = vctx.getImageData(0, 0, vtam, vtam);
+            var valerta = vctx.getImageData(0, 0, vtam, vtam);
+            var vpx = valerta.data;
+            for (var vi = 0; vi < vpx.length; vi += 4) {
+                var vr = vpx[vi], vb = vpx[vi + 2];
+                var vazul = Math.max(0, vb - vr) / 255;
+                vpx[vi] = Math.min(255, vb + vazul * 120);
+                vpx[vi + 1] = Math.max(0, vpx[vi + 1] - vazul * 60);
+                vpx[vi + 2] = Math.max(0, vr - vazul * 80);
+            }
+            return {tam: vtam, normal: vnormal, alerta: valerta};
+        });
+}
+
+function fcarregaIcones(vfim) {
+    if (vicones) { vfim(vicones); return; }
+    Promise.all([16, 32].map(fdesenhaIcone)).then(function (vlista) {
+        vicones = {normal: {}, alerta: {}};
+        vlista.forEach(function (vi) {
+            vicones.normal[vi.tam] = vi.normal;
+            vicones.alerta[vi.tam] = vi.alerta;
+        });
+        vfim(vicones);
+    }).catch(function () { vfim(null); });
+}
 
 function fpiscaSelo() {
     vpiscaFase = !vpiscaFase;
-    chrome.action.setBadgeBackgroundColor({color: vpiscaFase ? "#ffffff" : "#ff4500"});
-    chrome.action.setBadgeTextColor({color: vpiscaFase ? "#ff4500" : "#ffffff"});
+    chrome.action.setIcon({imageData: vpiscaFase ? vicones.normal : vicones.alerta});
 }
 
 function fbadge(vativo) {
+    var vgeracao = ++vpiscaGeracao;
     clearInterval(vpiscaTimer);
     vpiscaTimer = null;
     vpiscaFase = false;
-    chrome.action.setBadgeText({text: vativo ? "ON" : ""});
-    chrome.action.setBadgeBackgroundColor({color: "#ff4500"});
-    chrome.action.setBadgeTextColor({color: "#ffffff"});
-    if (vativo) { vpiscaTimer = setInterval(fpiscaSelo, 700); }
+    chrome.action.setBadgeText({text: ""});
     chrome.action.setTitle({title: "Generic Mask: prote\u00e7\u00e3o " + (vativo ? "ativa" : "desativada") + " (Alt+Shift+M)"});
+    fcarregaIcones(function (vic) {
+        if (vgeracao != vpiscaGeracao) { return; }
+        if (!vic) {
+            chrome.action.setBadgeText({text: vativo ? "ON" : ""});
+            chrome.action.setBadgeBackgroundColor({color: "#ff4500"});
+            return;
+        }
+        chrome.action.setIcon({imageData: vativo ? vic.alerta : vic.normal});
+        if (vativo) { vpiscaTimer = setInterval(fpiscaSelo, 700); }
+    });
 }
 
 function falterna() {
