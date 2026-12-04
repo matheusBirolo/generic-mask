@@ -53,7 +53,7 @@ Instalar (uma vez)
 
 Usar (apresentação, chamada ou gravação)
 ----------------------------------------
-1. Alt+Shift+M (ou clique no ícone GM > Ativar proteção). Aparece ON no ícone.
+1. Alt+Shift+M (ou clique no ícone GM > Ativar proteção). Aparece ON piscando no ícone enquanto estiver ativa.
 2. Abra as telas que vai mostrar.
 3. Conferir: ícone > marque "Destacar dados mascarados". Tudo o que foi trocado
    ganha contorno verde tracejado.

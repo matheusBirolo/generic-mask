@@ -162,9 +162,23 @@ function fbloqueioRede() {
     });
 }
 
+var vpiscaTimer = null;
+var vpiscaFase = false;
+
+function fpiscaSelo() {
+    vpiscaFase = !vpiscaFase;
+    chrome.action.setBadgeBackgroundColor({color: vpiscaFase ? "#ffffff" : "#ff4500"});
+    chrome.action.setBadgeTextColor({color: vpiscaFase ? "#ff4500" : "#ffffff"});
+}
+
 function fbadge(vativo) {
+    clearInterval(vpiscaTimer);
+    vpiscaTimer = null;
+    vpiscaFase = false;
     chrome.action.setBadgeText({text: vativo ? "ON" : ""});
     chrome.action.setBadgeBackgroundColor({color: "#ff4500"});
+    chrome.action.setBadgeTextColor({color: "#ffffff"});
+    if (vativo) { vpiscaTimer = setInterval(fpiscaSelo, 700); }
     chrome.action.setTitle({title: "Generic Mask: prote\u00e7\u00e3o " + (vativo ? "ativa" : "desativada") + " (Alt+Shift+M)"});
 }
 
@@ -272,6 +286,8 @@ chrome.runtime.onInstalled.addListener(function () {
         fbadge(vr.ativo === undefined ? PADRAO.ativo : !!vr.ativo);
     });
 });
+
+chrome.storage.local.get("ativo", function (vr) { if (vr.ativo !== undefined) { fbadge(!!vr.ativo); } });
 
 chrome.runtime.onStartup.addListener(function () {
     chrome.storage.local.get("ativo", function (vr) { fbadge(!!vr.ativo); });

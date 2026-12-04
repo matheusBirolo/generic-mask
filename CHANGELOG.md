@@ -2,6 +2,11 @@
 
 Download da versão mais recente: [GenericMask.zip](https://github.com/matheusBirolo/generic-mask/releases/latest/download/GenericMask.zip)
 
+## [1.8.2](https://github.com/matheusBirolo/generic-mask/releases/tag/v1.8.2): Selo ON piscando com a protecao ativa
+
+- O selo "ON" no ícone da extensão agora pisca enquanto a proteção está ativa, para ninguém esquecer a máscara ligada (com ela ligada, gravar no ERP fica bloqueado).
+- O selo some ao desligar a proteção (Alt+Shift+M).
+
 ## [1.8.1](https://github.com/matheusBirolo/generic-mask/releases/tag/v1.8.1): Nome dos downloads da AgroCustom e logo personalizada
 
 - Correção: com a Generic Mask instalada, o MD e o PDF exportados pela extensão AgroCustom baixavam com o nome "download"; agora saem com o nome do chamado.
