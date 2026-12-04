@@ -2,6 +2,12 @@
 
 Download da versão mais recente: [GenericMask.zip](https://github.com/matheusBirolo/generic-mask/releases/latest/download/GenericMask.zip)
 
+## [1.8.1](https://github.com/matheusBirolo/generic-mask/releases/tag/v1.8.1): Nome dos downloads da AgroCustom e logo personalizada
+
+- Correção: com a Generic Mask instalada, o MD e o PDF exportados pela extensão AgroCustom baixavam com o nome "download"; agora saem com o nome do chamado.
+- Downloads vindos do ERP continuam bloqueados com a proteção ativa (o arquivo é cancelado e removido da lista).
+- Logo personalizada: em Opções do painel, a logo do cliente pode virar um texto seu (ex.: "Agrosys - Ambiente de Teste"), em três estilos.
+
 ## [1.8.0](https://github.com/matheusBirolo/generic-mask/releases/tag/v1.8.0): Relatórios do Reports e Reports Character
 
 - Relatórios do Reports e do Reports Character (abrem em outra janela) saem mascarados: título de coluna repetido a cada quebra, comprovante (Pagador, Beneficiário), agência e conta, texto do recibo ("A EMPRESA X, declara..."), nome sob a linha de assinatura e usuário no cabeçalho.

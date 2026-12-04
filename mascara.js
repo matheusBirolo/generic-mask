@@ -24,7 +24,8 @@
                      produtoDesc: "produto", produto: "produto", arvore: "produto", grupo: "produto", parada: "produto"};
 
     var S = {ativo: false, cat: Object.assign({}, CATS_PADRAO), termos: [], regras: [], nomes: {},
-             sites: [], protege: true, conferir: false, arquivos: true};
+             sites: [], protege: true, conferir: false, arquivos: true,
+             logoPers: false, logoTexto: "", logoEstilo: "agrosys"};
 
     var vligado    = false;
     var vobs       = null;
@@ -1586,14 +1587,68 @@
         return S.cat.logo !== false && fehLogo(vel, vurl);
     }
 
+    var LOGO_TEXTO_PADRAO = "Agrosys - Ambiente de Teste";
+    var LOGO_ESTILOS = {
+        agrosys: {fundo: "url(#gmGrad)", borda: "none", texto: "#ffffff"},
+        claro:   {fundo: "#deedf8", borda: "#79b7e7", texto: "#2e6e9e"},
+        alerta:  {fundo: "#fff1e8", borda: "#ff4500", texto: "#d63a00"}
+    };
+
+    function fescXml(v) {
+        return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function flinhasLogo(vtexto, w, h) {
+        var vlinhas = vtexto.split(/\s+-\s+|\|/).map(function (vl) { return vl.replace(/\s+/g, " ").trim(); }).filter(Boolean);
+        if (vlinhas.length == 0) { vlinhas = [LOGO_TEXTO_PADRAO]; }
+        var ffonte = function (vls) {
+            var vmaior = Math.max.apply(null, vls.map(function (vl) { return vl.length; }));
+            return Math.min((h - 8) / (vls.length * 1.2), (w - 12) / (vmaior * 0.68));
+        };
+        var vmelhor = {linhas: vlinhas, fs: ffonte(vlinhas)};
+        while (vlinhas.length < 4) {
+            var vi = 0;
+            vlinhas.forEach(function (vl, vk) { if (vl.length > vlinhas[vi].length) { vi = vk; } });
+            var vp = vlinhas[vi].split(" ");
+            if (vp.length < 2) { break; }
+            var vcorte = 1, vdif = Infinity;
+            for (var c = 1; c < vp.length; c++) {
+                var vd = Math.abs(vp.slice(0, c).join(" ").length - vp.slice(c).join(" ").length);
+                if (vd < vdif) { vdif = vd; vcorte = c; }
+            }
+            vlinhas = vlinhas.slice(0, vi).concat([vp.slice(0, vcorte).join(" "), vp.slice(vcorte).join(" ")], vlinhas.slice(vi + 1));
+            var vfs = ffonte(vlinhas);
+            if (vfs > vmelhor.fs) { vmelhor = {linhas: vlinhas, fs: vfs}; }
+        }
+        return vmelhor;
+    }
+
     function fquadroLogo(w, h) {
         w = Math.max(40, Math.round(w || 160));
         h = Math.max(20, Math.round(h || 60));
-        var vfs = Math.max(9, Math.min(Math.round(h / 4), Math.round(w / 10)));
-        var vsvg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
+        var vcab = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">';
+        var vfonte = 'text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="700"';
+        var vsvg;
+        if (S.logoPers) {
+            var ve = LOGO_ESTILOS[S.logoEstilo] || LOGO_ESTILOS.agrosys;
+            var vq = flinhasLogo(S.logoTexto.trim() || LOGO_TEXTO_PADRAO, w, h);
+            var vfs = Math.max(6, Math.floor(vq.fs * 10) / 10);
+            var vlh = vfs * 1.2;
+            var vy0 = h / 2 - (vq.linhas.length - 1) * vlh / 2;
+            vsvg = vcab +
+                   '<defs><linearGradient id="gmGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5f9ace"/><stop offset="1" stop-color="#2b4184"/></linearGradient></defs>' +
+                   '<rect x="1" y="1" width="' + (w - 2) + '" height="' + (h - 2) + '" rx="4" fill="' + ve.fundo + '" stroke="' + ve.borda + '" stroke-width="2"/>' +
+                   '<text ' + vfonte + ' font-size="' + vfs + '" fill="' + ve.texto + '">' +
+                   vq.linhas.map(function (vl, vk) {
+                       return '<tspan x="' + (w / 2) + '" y="' + (vy0 + vk * vlh).toFixed(1) + '">' + fescXml(vl) + '</tspan>';
+                   }).join("") +
+                   '</text></svg>';
+        } else {
+            var vfs0 = Math.max(9, Math.min(Math.round(h / 4), Math.round(w / 10)));
+            vsvg = vcab +
                    '<rect x="1" y="1" width="' + (w - 2) + '" height="' + (h - 2) + '" rx="4" fill="#deedf8" stroke="#79b7e7" stroke-width="2" stroke-dasharray="6 4"/>' +
-                   '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" ' +
-                   'font-weight="700" font-size="' + vfs + '" fill="#2e6e9e">LOGO DO CLIENTE</text></svg>';
+                   '<text x="50%" y="50%" ' + vfonte + ' font-size="' + vfs0 + '" fill="#2e6e9e">LOGO DO CLIENTE</text></svg>';
+        }
         return "data:image/svg+xml," + encodeURIComponent(vsvg);
     }
 
@@ -2209,6 +2264,9 @@
         if ("protege" in vall) { S.protege = (vall.protege !== false); }
         if ("conferir" in vall) { S.conferir = !!vall.conferir; }
         if ("arquivos" in vall) { S.arquivos = (vall.arquivos !== false); }
+        if ("logoPers" in vall) { S.logoPers = !!vall.logoPers; }
+        if ("logoTexto" in vall) { S.logoTexto = String(vall.logoTexto || ""); }
+        if ("logoEstilo" in vall) { S.logoEstilo = vall.logoEstilo || "agrosys"; }
         if (!vparcial) {
             for (var k in vall) {
                 if (k.indexOf("n:") == 0) { S.nomes[k.substring(2)] = vall[k]; }

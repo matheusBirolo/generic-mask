@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Generic Mask",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "description": "Mascara dados de clientes nas telas do ERP para apresenta\u00e7\u00f5es, chamadas e grava\u00e7\u00f5es. Alt+Shift+M ativa/desativa; Alt+Shift+O oculta a tela; Alt+Shift+R reaplica; bot\u00e3o direito > Generic Mask ajusta um campo.",
   "icons": {
     "16": "icones/gm-16.png",

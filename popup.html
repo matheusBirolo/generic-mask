@@ -267,6 +267,28 @@
     input[type="checkbox"] {
         accent-color: #2b4184;
     }
+    .logoCaixa {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 0 14px 10px 37px;
+    }
+    .logoCaixa input, .logoCaixa select {
+        height: 24px;
+        border: 1px solid #c9d4e3;
+        border-radius: 4px;
+        font: 12px "Segoe UI", Arial, sans-serif;
+    }
+    .logoCaixa input {
+        flex: 1 1 100%;
+        padding: 0 6px;
+    }
+    .logoCaixa select {
+        flex: 1 1 auto;
+    }
+    .logoCaixa[hidden] {
+        display: none;
+    }
     textarea {
         width: 100%;
         height: 54px;
@@ -388,6 +410,15 @@
         <label class="opcao"><input type="checkbox" id="conferir"><span><b>Destacar dados mascarados</b><small>Contorno verde para conferir a tela</small></span></label>
         <label class="opcao" title="Com a prote&ccedil;&atilde;o ativa, nada &eacute; enviado ao servidor do ERP (salvar, excluir, formul&aacute;rio, login)."><input type="checkbox" id="protege"><span><b>Bloquear altera&ccedil;&otilde;es no ERP</b><small>Nada &eacute; salvo enquanto a prote&ccedil;&atilde;o estiver ativa</small></span></label>
         <label class="opcao" title="Relat&oacute;rio em PDF e arquivo baixado (Excel, CSV) n&atilde;o passam pela m&aacute;scara: com a prote&ccedil;&atilde;o ativa, o PDF fica oculto e o download &eacute; cancelado."><input type="checkbox" id="arquivos"><span><b>Bloquear PDF e downloads</b><small>Relat&oacute;rio e arquivo baixado n&atilde;o s&atilde;o mascarados</small></span></label>
+        <label class="opcao" title="No lugar do quadro &quot;LOGO DO CLIENTE&quot; aparece o seu texto. &quot; - &quot; ou &quot;|&quot; quebra a linha."><input type="checkbox" id="logoPers"><span><b>Logo personalizada</b><small>Troca a logo do cliente por um texto seu</small></span></label>
+        <div id="logoCaixa" class="logoCaixa" hidden>
+            <input type="text" id="logoTexto" maxlength="60" placeholder="Agrosys - Ambiente de Teste" title="&quot; - &quot; ou &quot;|&quot; quebra a linha">
+            <select id="logoEstilo">
+                <option value="agrosys">Azul Agrosys</option>
+                <option value="claro">Claro</option>
+                <option value="alerta">Laranja (alerta)</option>
+            </select>
+        </div>
     </div>
 
     <details class="bloco">

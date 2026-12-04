@@ -205,18 +205,24 @@ function favisaAba(vtexto) {
     });
 }
 
-chrome.downloads.onDeterminingFilename.addListener(function (vitem, vsugere) {
+chrome.downloads.onCreated.addListener(function (vitem) {
     fleArquivos(function (vr) {
         var vbarra = vr.ativo && vr.arquivos !== false &&
                      (fenderecoErp(vitem.url, vr.sites) || fenderecoErp(vitem.finalUrl, vr.sites) || fenderecoErp(vitem.referrer, vr.sites));
-        if (!vbarra) { vsugere(); return; }
+        if (!vbarra) return;
+        var vtira = function () { chrome.downloads.erase({id: vitem.id}, function () { void chrome.runtime.lastError; }); };
         chrome.downloads.cancel(vitem.id, function () {
             void chrome.runtime.lastError;
-            chrome.downloads.erase({id: vitem.id}, function () { void chrome.runtime.lastError; });
+            chrome.downloads.search({id: vitem.id}, function (vachados) {
+                void chrome.runtime.lastError;
+                var vachado = vachados && vachados[0];
+                if (vachado && vachado.state == "complete" && vachado.exists)
+                { chrome.downloads.removeFile(vitem.id, function () { void chrome.runtime.lastError; vtira(); }); return; }
+                vtira();
+            });
         });
         favisaAba("Prote\u00e7\u00e3o ativa: download bloqueado (arquivo baixado n\u00e3o \u00e9 mascarado). Desative (Alt+Shift+M) para baixar.");
     });
-    return true;
 });
 
 function freaplicaAba(vtabId) {

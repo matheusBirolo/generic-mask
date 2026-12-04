@@ -1,7 +1,8 @@
 /* Generic Mask - painel do icone */
 var CATS_PADRAO = {pessoa: true, empresa: true, local: true, documento: true, contato: true, placa: true, produto: false, logo: true,
                    bancario: true, credencial: true, nascimento: true, valor: false};
-var vestado = {ativo: false, cat: CATS_PADRAO, regras: [], termos: "", sites: [], protege: true, conferir: false, arquivos: true, panico: false};
+var vestado = {ativo: false, cat: CATS_PADRAO, regras: [], termos: "", sites: [], protege: true, conferir: false, arquivos: true, panico: false,
+               logoPers: false, logoTexto: "", logoEstilo: "agrosys"};
 var vtimerTermos = null;
 var vaba = {id: -1, origem: "", erp: false, frames: null, topo: null, permissao: false};
 
@@ -89,11 +90,18 @@ function frender(vall) {
     vestado.conferir = !!vall.conferir;
     vestado.arquivos = (vall.arquivos !== false);
     vestado.panico   = !!vall.panico;
+    vestado.logoPers   = !!vall.logoPers;
+    vestado.logoTexto  = String(vall.logoTexto || "");
+    vestado.logoEstilo = vall.logoEstilo || "agrosys";
 
     fid("alternar").classList.toggle("ligado", vestado.ativo);
     fid("conferir").checked = vestado.conferir;
     fid("protege").checked = vestado.protege;
     fid("arquivos").checked = vestado.arquivos;
+    fid("logoPers").checked = vestado.logoPers;
+    fid("logoCaixa").hidden = !vestado.logoPers;
+    fid("logoEstilo").value = vestado.logoEstilo;
+    if (document.activeElement !== fid("logoTexto")) { fid("logoTexto").value = vestado.logoTexto; }
 
     document.querySelectorAll("[data-cat]").forEach(function (vchk) {
         vchk.checked = (vestado.cat[vchk.getAttribute("data-cat")] !== false);
@@ -173,6 +181,23 @@ fid("remover").addEventListener("click", function () {
 fid("conferir").addEventListener("change", function (ev) { chrome.storage.local.set({conferir: ev.target.checked}); });
 fid("protege").addEventListener("change", function (ev) { chrome.storage.local.set({protege: ev.target.checked}); });
 fid("arquivos").addEventListener("change", function (ev) { chrome.storage.local.set({arquivos: ev.target.checked}); });
+
+fid("logoPers").addEventListener("change", function (ev) {
+    var vmuda = {logoPers: ev.target.checked};
+    if (ev.target.checked && vestado.cat.logo === false) { vmuda.cat = Object.assign({}, vestado.cat, {logo: true}); }
+    chrome.storage.local.set(vmuda);
+});
+fid("logoEstilo").addEventListener("change", function (ev) { chrome.storage.local.set({logoEstilo: ev.target.value}); });
+var vlogoTimer = 0;
+function fgravaLogoTexto() {
+    clearTimeout(vlogoTimer);
+    chrome.storage.local.set({logoTexto: fid("logoTexto").value});
+}
+fid("logoTexto").addEventListener("input", function () {
+    clearTimeout(vlogoTimer);
+    vlogoTimer = setTimeout(fgravaLogoTexto, 300);
+});
+fid("logoTexto").addEventListener("change", fgravaLogoTexto);
 
 fid("reaplicar").addEventListener("click", function () {
     if (vaba.id < 0) { return; }
